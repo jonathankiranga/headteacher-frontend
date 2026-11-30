@@ -150,9 +150,27 @@ function HeadteacherHome({ navigate, schoolId, handleLogout }) {
               <div style={{ fontSize: 13, fontWeight: 700, color: '#51485B' }}>{section.title}</div>
               <div style={{ fontSize: 11, color: '#89838F', marginTop: 2 }}>{section.description}</div>
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(235px, 1fr))', gap: 9 }}>
-              {section.items.map(item => <ModuleButton key={item.id} m={item} navigate={navigate} />)}
-            </div>
+            {section.id === 'reports' ? (
+              <div style={{ background: '#fff', border: '1px solid #E8E8ED', borderRadius: 13, overflow: 'hidden' }}>
+                {section.items.map((item, index) => (
+                  <React.Fragment key={item.id}>
+                    <button onClick={() => navigate(item.route)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 13, padding: '14px 15px', border: 'none', background: '#fff', textAlign: 'left', cursor: 'pointer' }}>
+                      <span style={{ width: 38, height: 38, borderRadius: 10, background: '#F1EDF6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, flexShrink: 0 }}>{item.icon}</span>
+                      <span style={{ minWidth: 0, flex: 1 }}>
+                        <span style={{ display: 'block', fontSize: 13, fontWeight: 650, color: '#292631' }}>{item.label}</span>
+                        <span style={{ display: 'block', fontSize: 11, color: '#89838F', marginTop: 3 }}>{item.desc}</span>
+                      </span>
+                      <span style={{ color: '#A19AA9', fontSize: 19 }}>›</span>
+                    </button>
+                    {index < section.items.length - 1 && <div style={{ height: 1, background: '#EEEAF1', marginLeft: 15 }} />}
+                  </React.Fragment>
+                ))}
+              </div>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(235px, 1fr))', gap: 9 }}>
+                {section.items.map(item => <ModuleButton key={item.id} m={item} navigate={navigate} />)}
+              </div>
+            )}
           </section>
         ))}
       </div>
@@ -200,8 +218,8 @@ function TeacherHome({ navigate, handleLogout }) {
               <button onClick={handleLogout} style={{ background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.25)', color: '#fff', padding: '8px 14px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Logout</button>
             </div>
           </div>
-          <div style={{ marginTop: 25, fontSize: 13, opacity: 0.9 }}>Welcome back. What would you like to work on?</div>
-          <div style={{ marginTop: 5, fontSize: 12, opacity: 0.72 }}>Your daily classroom tasks are ready below.</div>
+          <div style={{ marginTop: 25, fontSize: 21, fontWeight: 750 }}>Good morning!</div>
+          <div style={{ marginTop: 5, fontSize: 12, opacity: 0.82 }}>Welcome back. What would you like to work on today?</div>
         </div>
       </div>
 
