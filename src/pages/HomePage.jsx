@@ -123,6 +123,8 @@ function HeadteacherHome({ navigate, schoolId, handleLogout }) {
         </div>
       </div>
 
+      <YearEndBanner schoolId={schoolId} />
+
       <div style={{ maxWidth: 960, margin: '-12px auto 0', padding: '0 14px', position: 'relative' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(205px, 1fr))', gap: 12 }}>
           {quickActions.map(action => (
@@ -189,7 +191,6 @@ export default function HomePage() {
       {role === 'head' ? (
         <>
           <HeadteacherHome navigate={navigate} schoolId={schoolId} handleLogout={handleLogout} />
-          <YearEndBanner schoolId={schoolId} />
         </>
       ) : (
         <div style={{ backgroundColor: '#F0F2F5', minHeight: '100vh', paddingBottom: 80 }}>
