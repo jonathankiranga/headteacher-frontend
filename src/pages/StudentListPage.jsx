@@ -173,7 +173,8 @@ function CsvImportModal({ schoolId, classes, onClose, onAdded }) {
     setLoading(true);
     try {
       const r = await api.post(`/api/school-head/${schoolId}/students/import`, { class_id: classId, csv });
-      const rowErrors = Array.isArray(r.data.row_errors) ? r.data.row_errors.slice(0, 5).map(item => `Row ${item.row}: ${item.error}`).join(' · ') : '';\n      setResult(`Imported ${r.data.imported} students${r.data.errors ? ', ' + r.data.errors + ' errors' : ''}${rowErrors ? '. ' + rowErrors : ''}`);
+      const rowErrors = Array.isArray(r.data.row_errors) ? r.data.row_errors.slice(0, 5).map(item => `Row ${item.row}: ${item.error}`).join(' · ') : '';
+      setResult(`Imported ${r.data.imported} students${r.data.errors ? ', ' + r.data.errors + ' errors' : ''}${rowErrors ? '. ' + rowErrors : ''}`);
       if (r.data.imported > 0) onAdded();
     } catch (err) { setResult(err.response?.data?.error || 'Import failed'); }
     setLoading(false);
