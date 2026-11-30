@@ -160,6 +160,84 @@ function HeadteacherHome({ navigate, schoolId, handleLogout }) {
   );
 }
 
+function TeacherHome({ navigate, handleLogout }) {
+  const dailyTasks = [
+    { label: 'Record attendance', description: 'Mark today’s class register', icon: '📋', route: '/teacher/attendance', color: '#256D5A' },
+    { label: 'Enter CAT scores', description: 'Record learner assessment results', icon: '📝', route: '/exams', color: '#B66A18' },
+    { label: 'CBC competency ratings', description: 'Assess competencies and values', icon: '⭐', route: '/competency-ratings', color: '#6D4290' },
+    { label: 'Prepare lesson plans', description: 'Plan and organise your lessons', icon: '📖', route: '/lesson-plans', color: '#2864A5' },
+  ];
+
+  const teacherSections = [
+    {
+      id: 'reports',
+      title: 'Reports & learner performance',
+      description: 'Review class results and attendance patterns.',
+      items: groups.find(g => g.id === 'reports').items,
+    },
+    {
+      id: 'support',
+      title: 'Support',
+      description: 'Get assistance with using the school system.',
+      items: teacherExtraItems,
+    },
+  ];
+
+  return (
+    <div style={{ backgroundColor: '#F3F4F7', minHeight: '100vh', paddingBottom: 80 }}>
+      <div style={{ background: 'linear-gradient(125deg, #56336F 0%, #7B4F9B 65%, #9166AD 100%)', color: '#fff', padding: '22px 18px 34px' }}>
+        <div style={{ maxWidth: 960, margin: '0 auto' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 44, height: 44, borderRadius: 13, background: 'rgba(255,255,255,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 23 }}>📚</div>
+              <div>
+                <div style={{ fontSize: 19, fontWeight: 750 }}>Teacher Dashboard</div>
+                <div style={{ fontSize: 12, opacity: 0.82, marginTop: 3 }}>Your classroom workspace</div>
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+              <InstallPrompt />
+              <button onClick={handleLogout} style={{ background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.25)', color: '#fff', padding: '8px 14px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Logout</button>
+            </div>
+          </div>
+          <div style={{ marginTop: 25, fontSize: 13, opacity: 0.9 }}>Welcome back. What would you like to work on?</div>
+          <div style={{ marginTop: 5, fontSize: 12, opacity: 0.72 }}>Your daily classroom tasks are ready below.</div>
+        </div>
+      </div>
+
+      <main style={{ maxWidth: 960, margin: '-13px auto 0', padding: '0 14px', position: 'relative' }}>
+        <section>
+          <div style={{ fontSize: 16, fontWeight: 750, color: '#292631', margin: '0 0 11px' }}>Daily classroom work</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(205px, 1fr))', gap: 12 }}>
+            {dailyTasks.map(task => (
+              <button key={task.route} onClick={() => navigate(task.route)} style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', padding: '17px 14px', border: '1px solid #E8E8ED', borderRadius: 14, background: '#fff', boxShadow: '0 4px 14px rgba(25,20,35,0.07)', cursor: 'pointer', minHeight: 88 }}>
+                <span style={{ width: 43, height: 43, borderRadius: 12, background: task.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 21, flexShrink: 0 }}>{task.icon}</span>
+                <span style={{ minWidth: 0 }}>
+                  <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: '#25232A' }}>{task.label}</span>
+                  <span style={{ display: 'block', fontSize: 11, lineHeight: 1.45, color: '#77717F', marginTop: 4 }}>{task.description}</span>
+                </span>
+                <span style={{ marginLeft: 'auto', color: '#A19AA9', fontSize: 19 }}>›</span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {teacherSections.map(section => (
+          <section key={section.id} style={{ marginTop: 25, marginBottom: 21 }}>
+            <div style={{ marginBottom: 9 }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: '#51485B' }}>{section.title}</div>
+              <div style={{ fontSize: 11, color: '#89838F', marginTop: 2 }}>{section.description}</div>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(235px, 1fr))', gap: 9 }}>
+              {section.items.map(item => <ModuleButton key={item.id} m={item} navigate={navigate} />)}
+            </div>
+          </section>
+        ))}
+      </main>
+    </div>
+  );
+}
+
 export default function HomePage() {
   const navigate = useNavigate();
   const teacherId = sessionStorage.getItem('teacher_id');
@@ -193,33 +271,7 @@ export default function HomePage() {
           <HeadteacherHome navigate={navigate} schoolId={schoolId} handleLogout={handleLogout} />
         </>
       ) : (
-        <div style={{ backgroundColor: '#F0F2F5', minHeight: '100vh', paddingBottom: 80 }}>
-          <div style={{ backgroundColor: '#7B4F9B', padding: '24px 20px 20px', color: '#fff' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ width: 44, height: 44, borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 'bold' }}>E</div>
-                <div>
-                  <div style={{ fontSize: 16, fontWeight: 700 }}>Teacher Dashboard</div>
-                  <div style={{ fontSize: 12, opacity: 0.8 }}>Welcome back</div>
-                </div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <InstallPrompt />
-                <button onClick={handleLogout} style={{ backgroundColor: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', padding: '6px 14px', borderRadius: 20, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Logout</button>
-              </div>
-            </div>
-          </div>
-          <div style={{ maxWidth: 680, margin: '16px auto 0', padding: '0 12px' }}>
-            {visibleGroups.map((group, gi) => (
-              <div key={group.id} style={{ marginBottom: gi < visibleGroups.length - 1 ? 24 : 0 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: '#888', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8, paddingLeft: 2 }}>{group.label}</div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                  {group.items.map(m => <ModuleButton key={m.id} m={m} navigate={navigate} />)}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        <TeacherHome navigate={navigate} handleLogout={handleLogout} />
       )}
     </div>
   );
