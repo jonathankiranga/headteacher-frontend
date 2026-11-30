@@ -12,9 +12,9 @@ const groups = [
     label: 'Daily Work',
     roles: ['teacher', 'head'],
     items: [
-      { id: 'attendance',   label: 'Attendance',      icon: '📋', desc: 'Mark and track daily student attendance', color: '#7B4F9B', route: '/teacher/attendance', roles: ['teacher', 'head'] },
-      { id: 'exams',        label: 'CAT Scoring',     icon: '📝', desc: 'Enter CAT scores for your class',         color: '#2E7D32', route: '/exams',              roles: ['teacher', 'head'] },
-      { id: 'lesson-plans', label: 'Lesson Plans',    icon: '📖', desc: 'Plan and organize your lessons',          color: '#E65100', route: '/lesson-plans',       roles: ['teacher', 'head'] },
+      { id: 'attendance', label: 'Attendance', icon: '📋', desc: 'Mark and track daily student attendance', color: '#7B4F9B', route: '/teacher/attendance', roles: ['teacher', 'head'] },
+      { id: 'exams', label: 'CAT Scoring', icon: '📝', desc: 'Enter CAT scores for your class', color: '#2E7D32', route: '/exams', roles: ['teacher', 'head'] },
+      { id: 'lesson-plans', label: 'Lesson Plans', icon: '📖', desc: 'Plan and organize your lessons', color: '#E65100', route: '/lesson-plans', roles: ['teacher', 'head'] },
       { id: 'competency-ratings', label: 'Competency Ratings', icon: '⭐', desc: 'Rate CBC core competencies and values', color: '#7B4F9B', route: '/competency-ratings', roles: ['teacher', 'head'] },
     ]
   },
@@ -23,10 +23,10 @@ const groups = [
     label: 'Reports & Analytics',
     roles: ['teacher', 'head'],
     items: [
-      { id: 'class-report',       label: 'Class Report',        icon: '📑', desc: 'Per-session CBC performance for your class',  color: '#00695C', route: '/class-report',       roles: ['teacher', 'head'] },
-      { id: 'analytics',          label: 'Attendance Analytics', icon: '📈', desc: 'Attendance trends and daily insights',        color: '#0EA5E9', route: '/analytics',          roles: ['teacher', 'head'] },
-      { id: 'level-distribution', label: 'Level Distribution',  icon: '📊', desc: 'EE / ME / AE / BE spread across classes',     color: '#1565C0', route: '/level-distribution', roles: ['teacher', 'head'] },
-      { id: 'strand-performance', label: 'Strand Performance',  icon: '🧬', desc: 'Formative strand & sub-strand results',       color: '#6A1B9A', route: '/strand-performance', roles: ['teacher', 'head'] },
+      { id: 'class-report', label: 'Class Report', icon: '📑', desc: 'Per-session CBC performance for your class', color: '#00695C', route: '/class-report', roles: ['teacher', 'head'] },
+      { id: 'analytics', label: 'Attendance Analytics', icon: '📈', desc: 'Attendance trends and daily insights', color: '#0EA5E9', route: '/analytics', roles: ['teacher', 'head'] },
+      { id: 'level-distribution', label: 'Level Distribution', icon: '📊', desc: 'EE / ME / AE / BE spread across classes', color: '#1565C0', route: '/level-distribution', roles: ['teacher', 'head'] },
+      { id: 'strand-performance', label: 'Strand Performance', icon: '🧬', desc: 'Formative strand & sub-strand results', color: '#6A1B9A', route: '/strand-performance', roles: ['teacher', 'head'] },
     ]
   },
   {
@@ -34,12 +34,12 @@ const groups = [
     label: 'School Management',
     roles: ['head'],
     items: [
-      { id: 'teachers',       label: 'Staff',          icon: '👥', desc: 'Manage teachers, bursars and class assignments', color: '#2563EB', route: '/school-head',    roles: ['head'] },
-      { id: 'students',       label: 'Students',       icon: '🎒', desc: 'View, add and promote students',                color: '#7B4F9B', route: '/students',        roles: ['head'] },
-      { id: 'classes',        label: 'Classes',        icon: '🏫', desc: 'Manage class levels and streams',               color: '#0277BD', route: '/classes',         roles: ['head'] },
-      { id: 'cat-management', label: 'CAT Sessions',   icon: '🗂️', desc: 'Create sessions, subjects and sub-areas',       color: '#4A148C', route: '/cat-management', roles: ['head'] },
-      { id: 'fees',           label: 'Fee Structure',  icon: '💰', desc: 'Set up fees and track collections',             color: '#059669', route: '/fees',            roles: ['head'] },
-      { id: 'promotion',      label: 'Promotion',      icon: '🎓', desc: 'Promote or graduate students',                  color: '#2E7D32', route: '/promotion',       roles: ['head'] },
+      { id: 'teachers', label: 'Staff', icon: '👥', desc: 'Manage teachers, bursars and class assignments', color: '#2563EB', route: '/school-head', roles: ['head'] },
+      { id: 'students', label: 'Students', icon: '🎒', desc: 'View, add and promote students', color: '#7B4F9B', route: '/students', roles: ['head'] },
+      { id: 'classes', label: 'Classes', icon: '🏫', desc: 'Manage class levels and streams', color: '#0277BD', route: '/classes', roles: ['head'] },
+      { id: 'cat-management', label: 'CAT Sessions', icon: '🗂️', desc: 'Create sessions, subjects and sub-areas', color: '#4A148C', route: '/cat-management', roles: ['head'] },
+      { id: 'fees', label: 'Fee Structure', icon: '💰', desc: 'Set up fees and track collections', color: '#059669', route: '/fees', roles: ['head'] },
+      { id: 'promotion', label: 'Promotion', icon: '🎓', desc: 'Promote or graduate students', color: '#2E7D32', route: '/promotion', roles: ['head'] },
     ]
   },
   {
@@ -48,7 +48,7 @@ const groups = [
     roles: ['head'],
     items: [
       { id: 'school-terms', label: 'School Terms', icon: '📅', desc: 'Set term dates for reports & subscriptions', color: '#0277BD', route: '/school-terms', roles: ['head'] },
-      { id: 'help',         label: 'Help',          icon: '❓', desc: 'Get help and contact support',              color: '#6B7280', route: '/help',          roles: ['teacher', 'head'] },
+      { id: 'help', label: 'Help', icon: '❓', desc: 'Get help and contact support', color: '#6B7280', route: '/help', roles: ['teacher', 'head'] },
     ]
   },
 ];
@@ -57,8 +57,6 @@ const groups = [
 const teacherExtraItems = [
   { id: 'help', label: 'Help', icon: '❓', desc: 'Get help and contact support', color: '#6B7280', route: '/help', roles: ['teacher', 'head'] },
 ];
-
-// ─── Component ───────────────────────────────────────────────────────────────
 
 function ModuleButton({ m, navigate }) {
   return (
@@ -87,10 +85,83 @@ function ModuleButton({ m, navigate }) {
   );
 }
 
+function HeadteacherHome({ navigate, schoolId, handleLogout }) {
+  const quickActions = [
+    { label: 'Register students', description: 'Add one student or import a class list', icon: '🎒', route: '/students', color: '#6D4290' },
+    { label: 'Record attendance', description: 'Open the daily class register', icon: '📋', route: '/teacher/attendance', color: '#256D5A' },
+    { label: 'Enter CAT scores', description: 'Record learner assessment results', icon: '📝', route: '/exams', color: '#B66A18' },
+    { label: 'Manage staff', description: 'Teachers, bursars and class assignments', icon: '👥', route: '/school-head', color: '#2864A5' },
+  ];
+
+  const headteacherSections = [
+    { id: 'learners', title: 'Learners & classes', description: 'Keep enrolment and class records up to date.', items: groups.find(g => g.id === 'management').items.filter(m => ['students', 'classes', 'promotion'].includes(m.id)) },
+    { id: 'teaching', title: 'Teaching & assessment', description: 'Manage daily teaching, assessments and CBC records.', items: [...groups.find(g => g.id === 'daily').items, ...groups.find(g => g.id === 'management').items.filter(m => m.id === 'cat-management')] },
+    { id: 'finance', title: 'Finance', description: 'Configure the school fee structure and collections.', items: groups.find(g => g.id === 'management').items.filter(m => m.id === 'fees') },
+    { id: 'reports', title: 'Reports & performance', description: 'Review attendance and learner performance.', items: groups.find(g => g.id === 'reports').items },
+    { id: 'administration', title: 'School administration', description: 'Manage staff and school operating dates.', items: [...groups.find(g => g.id === 'management').items.filter(m => m.id === 'teachers'), ...groups.find(g => g.id === 'settings').items] },
+  ];
+
+  return (
+    <div style={{ backgroundColor: '#F3F4F7', minHeight: '100vh', paddingBottom: 88 }}>
+      <div style={{ background: 'linear-gradient(125deg, #56336F 0%, #7B4F9B 65%, #9166AD 100%)', color: '#fff', padding: '22px 18px 30px' }}>
+        <div style={{ maxWidth: 960, margin: '0 auto' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ width: 44, height: 44, borderRadius: 13, background: 'rgba(255,255,255,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 23 }}>🏫</div>
+              <div>
+                <div style={{ fontSize: 19, fontWeight: 750 }}>Headteacher Dashboard</div>
+                <div style={{ fontSize: 12, opacity: 0.82, marginTop: 3 }}>Your school at a glance</div>
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+              <InstallPrompt />
+              <button onClick={handleLogout} style={{ background: 'rgba(255,255,255,0.16)', border: '1px solid rgba(255,255,255,0.25)', color: '#fff', padding: '8px 14px', borderRadius: 20, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}>Logout</button>
+            </div>
+          </div>
+          <div style={{ marginTop: 25, fontSize: 13, opacity: 0.9 }}>Good morning. What would you like to work on?</div>
+          <div style={{ marginTop: 5, fontSize: 12, opacity: 0.72 }}>Choose a task below to go directly to the relevant school record.</div>
+        </div>
+      </div>
+
+      <div style={{ maxWidth: 960, margin: '-12px auto 0', padding: '0 14px', position: 'relative' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(205px, 1fr))', gap: 12 }}>
+          {quickActions.map(action => (
+            <button key={action.route} onClick={() => navigate(action.route)} style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', padding: '17px 14px', border: '1px solid #E8E8ED', borderRadius: 14, background: '#fff', boxShadow: '0 4px 14px rgba(25,20,35,0.07)', cursor: 'pointer', minHeight: 88 }}>
+              <span style={{ width: 43, height: 43, borderRadius: 12, background: action.color, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 21, flexShrink: 0 }}>{action.icon}</span>
+              <span style={{ minWidth: 0 }}>
+                <span style={{ display: 'block', fontSize: 14, fontWeight: 700, color: '#25232A' }}>{action.label}</span>
+                <span style={{ display: 'block', fontSize: 11, lineHeight: 1.45, color: '#77717F', marginTop: 4 }}>{action.description}</span>
+              </span>
+              <span style={{ marginLeft: 'auto', color: '#A19AA9', fontSize: 19 }}>›</span>
+            </button>
+          ))}
+        </div>
+
+        <div style={{ marginTop: 25, marginBottom: 13 }}>
+          <div style={{ fontSize: 16, fontWeight: 750, color: '#292631' }}>School management</div>
+          <div style={{ fontSize: 12, color: '#77717F', marginTop: 3 }}>All your school tools, organised by the work they support.</div>
+        </div>
+
+        {headteacherSections.map(section => (
+          <section key={section.id} style={{ marginBottom: 21 }}>
+            <div style={{ marginBottom: 9 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: '#51485B' }}>{section.title}</div>
+              <div style={{ fontSize: 11, color: '#89838F', marginTop: 2 }}>{section.description}</div>
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(235px, 1fr))', gap: 9 }}>
+              {section.items.map(item => <ModuleButton key={item.id} m={item} navigate={navigate} />)}
+            </div>
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function HomePage() {
   const navigate = useNavigate();
   const teacherId = sessionStorage.getItem('teacher_id');
-  const schoolId  = sessionStorage.getItem('school_id');
+  const schoolId = sessionStorage.getItem('school_id');
   const role = sessionStorage.getItem('role') || 'teacher';
 
   useEffect(() => {
@@ -102,83 +173,53 @@ export default function HomePage() {
     navigate('/teacher/login', { replace: true });
   }
 
-  // Filter groups and items by role
   const visibleGroups = groups
     .filter(g => g.roles.includes(role))
-    .map(g => ({
-      ...g,
-      items: g.items.filter(m => m.roles.includes(role))
-    }))
+    .map(g => ({ ...g, items: g.items.filter(m => m.roles.includes(role)) }))
     .filter(g => g.items.length > 0);
 
-  // For teachers, also show Help at the bottom if not already included
   if (role === 'teacher') {
-    const helpGroup = {
-      id: 'extra',
-      label: 'Support',
-      items: teacherExtraItems.filter(m => m.roles.includes(role))
-    };
-    if (helpGroup.items.length > 0 && !visibleGroups.some(g => g.items.find(m => m.id === 'help'))) {
-      visibleGroups.push(helpGroup);
-    }
+    const helpGroup = { id: 'extra', label: 'Support', items: teacherExtraItems.filter(m => m.roles.includes(role)) };
+    if (helpGroup.items.length > 0 && !visibleGroups.some(g => g.items.find(m => m.id === 'help'))) visibleGroups.push(helpGroup);
   }
 
   return (
-    <div style={{ backgroundColor: '#F0F2F5', minHeight: '100vh', paddingBottom: 80 }}>
+    <div>
       <PushManager teacherId={teacherId} />
-
-      {/* Header */}
-      <div style={{ backgroundColor: '#7B4F9B', padding: '24px 20px 20px', color: '#fff' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{
-              width: 44, height: 44, borderRadius: '50%',
-              backgroundColor: 'rgba(255,255,255,0.2)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 20, fontWeight: 'bold',
-            }}>E</div>
-            <div>
-              <div style={{ fontSize: 16, fontWeight: 700 }}>
-                {role === 'head' ? 'Headteacher Dashboard' : 'Teacher Dashboard'}
+      {role === 'head' ? (
+        <>
+          <HeadteacherHome navigate={navigate} schoolId={schoolId} handleLogout={handleLogout} />
+          <YearEndBanner schoolId={schoolId} />
+        </>
+      ) : (
+        <div style={{ backgroundColor: '#F0F2F5', minHeight: '100vh', paddingBottom: 80 }}>
+          <div style={{ backgroundColor: '#7B4F9B', padding: '24px 20px 20px', color: '#fff' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{ width: 44, height: 44, borderRadius: '50%', backgroundColor: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, fontWeight: 'bold' }}>E</div>
+                <div>
+                  <div style={{ fontSize: 16, fontWeight: 700 }}>Teacher Dashboard</div>
+                  <div style={{ fontSize: 12, opacity: 0.8 }}>Welcome back</div>
+                </div>
               </div>
-              <div style={{ fontSize: 12, opacity: 0.8 }}>Welcome back</div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <InstallPrompt />
+                <button onClick={handleLogout} style={{ backgroundColor: 'rgba(255,255,255,0.2)', border: 'none', color: '#fff', padding: '6px 14px', borderRadius: 20, fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>Logout</button>
+              </div>
             </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <InstallPrompt />
-            <button onClick={handleLogout} style={{
-              backgroundColor: 'rgba(255,255,255,0.2)', border: 'none',
-              color: '#fff', padding: '6px 14px', borderRadius: 20,
-              fontSize: 13, fontWeight: 600, cursor: 'pointer',
-            }}>Logout</button>
+          <div style={{ maxWidth: 680, margin: '16px auto 0', padding: '0 12px' }}>
+            {visibleGroups.map((group, gi) => (
+              <div key={group.id} style={{ marginBottom: gi < visibleGroups.length - 1 ? 24 : 0 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: '#888', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 8, paddingLeft: 2 }}>{group.label}</div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  {group.items.map(m => <ModuleButton key={m.id} m={m} navigate={navigate} />)}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-      </div>
-
-      {/* Year-end close reminder — head only */}
-      {role === 'head' && <YearEndBanner schoolId={schoolId} />}
-
-      {/* Grouped sections */}
-      <div style={{ maxWidth: 680, margin: '16px auto 0', padding: '0 12px' }}>
-        {visibleGroups.map((group, gi) => (
-          <div key={group.id} style={{ marginBottom: gi < visibleGroups.length - 1 ? 24 : 0 }}>
-            {/* Group label */}
-            <div style={{
-              fontSize: 11, fontWeight: 700, color: '#888',
-              textTransform: 'uppercase', letterSpacing: '0.08em',
-              marginBottom: 8, paddingLeft: 2,
-            }}>
-              {group.label}
-            </div>
-            {/* Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-              {group.items.map(m => (
-                <ModuleButton key={m.id} m={m} navigate={navigate} />
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
+      )}
     </div>
   );
 }
