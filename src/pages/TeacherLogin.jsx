@@ -85,6 +85,7 @@ export default function TeacherLogin() {
           />
         </div>
       ) : (
+        <>
         <aside className="relative hidden min-h-screen overflow-hidden bg-gradient-to-br from-[#38204f] via-[#5d3978] to-[#7b4f9b] px-10 py-12 text-white lg:col-start-1 lg:row-start-1 lg:flex lg:flex-col lg:justify-between xl:px-14">
    <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full border border-white/10" />
    <div className="absolute -bottom-28 -left-20 h-96 w-96 rounded-full border border-white/10" />
@@ -97,8 +98,8 @@ export default function TeacherLogin() {
             <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl mb-4" style={{ backgroundColor: '#7B4F9B' }}>
               <span className="text-2xl font-bold text-white">E</span>
             </div>
-            <h1 className="text-2xl font-bold text-white">Education APP</h1>
-            <p className="text-sm mt-1" style={{ color: 'rgba(255,255,255,0.7)' }}>Powered by Smarternow Data Venture</p>
+            <h1 className="text-xl font-bold text-[#30213f]">CBC School Platform</h1>
+            <p className="text-sm mt-1" style={{ color: '#81758b' }}>Headteacher Portal</p>
           </div>
 
           {/* Feature highlights */}
@@ -128,7 +129,7 @@ export default function TeacherLogin() {
                   onChange={e => setRole(e.target.value)}
                   className="input-field mb-4"
                 >
-                  <option value="head">School Head — Mr Gerald</option>
+                  <option value="head">School Head</option>
                   <option value="school_admin">School Administrator</option>
                 </select>
                 <label className="block text-sm font-medium mb-1.5" style={{ color: '#555' }}>
@@ -179,6 +180,7 @@ export default function TeacherLogin() {
             </div>
           )}
         </div>
+        </>
       )}
     </div>
   );
