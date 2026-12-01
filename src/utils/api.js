@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'https://nodejs.goldleaflabs.co.ke';
+const BASE_URL = 'https://backendsms.smarternowhosting.co.ke';
 
 const api = axios.create({
   baseURL: BASE_URL,
