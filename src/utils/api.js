@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = import.meta.env.VITE_API_URL || 'https://sms-backend-r0tn.onrender.com';
+const BASE_URL = 'https://nodejs.goldleaflabs.co.ke';
 
 const api = axios.create({
   baseURL: BASE_URL,
