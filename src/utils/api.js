@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const BASE_URL = 'https://backendsms.smarternowhosting.co.ke';
+const BASE_URL = import.meta.env.VITE_API_URL || 'https://school.goldleaflabs.co.ke';
 
 const api = axios.create({
   baseURL: BASE_URL,
