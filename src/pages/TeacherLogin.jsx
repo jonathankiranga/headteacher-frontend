@@ -4,8 +4,8 @@ import { requestTeacherOtp, verifyTeacherOtp, selectTeacherSchool } from '../uti
 import TermsAcceptance from '../components/TermsAcceptance.jsx';
 
 export default function TeacherLogin() {
-  const [step, setStep] = useState('credential'); // credential → otp → terms
-  const [credential, setCredential] = useState(''); // phone or email, user enters any
+  const [step, setStep] = useState('credential'); // credential → otp → school → terms
+  const [credential, setCredential] = useState(''); // registered email address
   const [schools, setSchools] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -129,7 +129,7 @@ export default function TeacherLogin() {
           </div>
 
           {/* Login card */}
-          <div className="rounded-3xl border border-[#ece5f1] bg-white p-7 shadow-[0_20px_60px_rgba(56,32,79,0.09)] sm:p-9"><div className="mb-7"><p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#8b6aa0]">Headteacher workspace</p><h2 className="text-3xl font-bold tracking-tight text-[#30213f]">{step === 'credential' ? 'Welcome back' : 'Verify your account'}</h2><p className="mt-2 text-sm leading-6 text-[#766d7d]">Sign in securely to access your school workspace.</p></div>
+          <div className="rounded-3xl border border-[#ece5f1] bg-white p-7 shadow-[0_20px_60px_rgba(56,32,79,0.09)] sm:p-9"><div className="mb-7"><p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#8b6aa0]">Headteacher workspace</p><h2 className="text-3xl font-bold tracking-tight text-[#30213f]">{step === 'credential' ? 'Welcome back' : step === 'school' ? 'Choose your school' : 'Verify your account'}</h2><p className="mt-2 text-sm leading-6 text-[#766d7d]">Sign in securely to access your school workspace.</p></div>
             {step === 'credential' && (
               <form onSubmit={handleRequestOtp}>
                 <label className="block text-sm font-medium mb-1.5" style={{ color: '#555' }}>
