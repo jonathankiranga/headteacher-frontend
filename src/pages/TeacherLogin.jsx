@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import OTPInput from '../components/OTPInput.jsx';
-import { requestTeacherOtp, verifyTeacherOtp } from '../utils/api.js';
+import { requestTeacherOtp, verifyTeacherOtp, selectTeacherSchool } from '../utils/api.js';
 import TermsAcceptance from '../components/TermsAcceptance.jsx';
 
 export default function TeacherLogin() {
-  const [step, setStep] = useState('credential'); // credential → otp → terms
-  const [credential, setCredential] = useState(''); // phone or email, user enters any
-  const [role, setRole] = useState('head');
+  const [step, setStep] = useState('credential'); // credential → otp → school → terms
+  const [credential, setCredential] = useState(''); // registered email address
+  const [schools, setSchools] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [sessionId, setSessionId] = useState('');
@@ -17,12 +17,7 @@ export default function TeacherLogin() {
     setLoading(true);
     setError('');
     try {
-      const isEmail = credential.includes('@');
-      const data = await requestTeacherOtp(
-        isEmail ? undefined : credential,
-        isEmail ? credential : undefined,
-        role
-      );
+      const data = await requestTeacherOtp(undefined, credential.trim());
       setSessionId(data.session_id);
       setStep('otp');
     } catch (err) {
@@ -44,23 +39,39 @@ export default function TeacherLogin() {
     setLoading(true);
     setError('');
     try {
-      const data = await verifyTeacherOtp(sessionId, code, role);
+      const data = await verifyTeacherOtp(sessionId, code);
+      sessionStorage.setItem('session_id', data.session_id);
+      setSchools(data.schools || []);
+      if ((data.schools || []).length === 1) {
+        await handleSelectSchool(data.schools[0].school_id, data.session_id);
+      } else {
+        setStep('school');
+      }
+    } catch (err) {
+      setError(err.response?.data?.error || 'Invalid or expired code');
+    }
+    setLoading(false);
+  }
+
+  async function handleSelectSchool(schoolId, verificationSessionId = sessionId) {
+    setLoading(true);
+    setError('');
+    try {
+      const data = await selectTeacherSchool(verificationSessionId, schoolId);
       sessionStorage.setItem('session_id', data.session_id);
       sessionStorage.setItem('teacher_id', data.teacher_id);
       sessionStorage.setItem('school_id', data.school_id);
       sessionStorage.setItem('role', data.role || 'teacher');
 
-      // Headteachers must accept the Terms & Conditions before they can proceed.
-      if (role === 'head' && data.terms?.required && data.terms.accepted === false) {
+      if (data.role === 'head' && data.terms?.required && data.terms.accepted === false) {
         setTermsMeta({ version: data.terms.version, accepted_at: data.terms.accepted_at });
         setStep('terms');
         setLoading(false);
         return;
       }
-
       window.location.hash = '#/home';
     } catch (err) {
-      setError(err.response?.data?.error || 'Invalid or expired code');
+      setError(err.response?.data?.error || 'Unable to open the selected school');
     }
     setLoading(false);
   }
@@ -118,40 +129,51 @@ export default function TeacherLogin() {
           </div>
 
           {/* Login card */}
-          <div className="rounded-3xl border border-[#ece5f1] bg-white p-7 shadow-[0_20px_60px_rgba(56,32,79,0.09)] sm:p-9"><div className="mb-7"><p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#8b6aa0]">Headteacher workspace</p><h2 className="text-3xl font-bold tracking-tight text-[#30213f]">{step === 'credential' ? 'Welcome back' : 'Verify your account'}</h2><p className="mt-2 text-sm leading-6 text-[#766d7d]">Sign in securely to access your school workspace.</p></div>
+          <div className="rounded-3xl border border-[#ece5f1] bg-white p-7 shadow-[0_20px_60px_rgba(56,32,79,0.09)] sm:p-9"><div className="mb-7"><p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#8b6aa0]">Headteacher workspace</p><h2 className="text-3xl font-bold tracking-tight text-[#30213f]">{step === 'credential' ? 'Welcome back' : step === 'school' ? 'Choose your school' : 'Verify your account'}</h2><p className="mt-2 text-sm leading-6 text-[#766d7d]">Sign in securely to access your school workspace.</p></div>
             {step === 'credential' && (
               <form onSubmit={handleRequestOtp}>
                 <label className="block text-sm font-medium mb-1.5" style={{ color: '#555' }}>
-                  Sign in as
-                </label>
-                <select
-                  value={role}
-                  onChange={e => setRole(e.target.value)}
-                  className="input-field mb-4"
-                >
-                  <option value="head">School Head</option>
-                  <option value="school_admin">School Administrator</option>
-                </select>
-                <label className="block text-sm font-medium mb-1.5" style={{ color: '#555' }}>
-                  Phone or Email
+                  Email address
                 </label>
                 <input
-                  type="text"
-                  placeholder="254712345678 or you@email.com"
+                  type="email"
+                  placeholder="you@your-school.co.ke"
                   value={credential}
                   onChange={e => setCredential(e.target.value)}
                   className="input-field mb-4"
                   autoFocus
-                  autoComplete="email tel"
+                  autoComplete="email"
                   required
                 />
                 <button type="submit" disabled={loading} className="btn-primary">
                   {loading ? 'Sending OTP...' : 'Continue'}
                 </button>
                 <p className="text-xs text-center mt-3" style={{ color: '#aaa' }}>
-                  Your school is linked to your account automatically
+                  Your school access is identified after you verify the email OTP
                 </p>
               </form>
+            )}
+
+            {step === 'school' && (
+              <div>
+                <p className="text-sm mb-4 text-center text-[#766d7d]">
+                  This email is registered with more than one school. Select the school you want to access.
+                </p>
+                <div className="space-y-3">
+                  {schools.map(school => (
+                    <button
+                      key={school.school_id}
+                      type="button"
+                      disabled={loading}
+                      onClick={() => handleSelectSchool(school.school_id)}
+                      className="w-full rounded-xl border border-[#e8deef] p-4 text-left hover:border-[#7B4F9B] hover:bg-[#faf7fc] disabled:opacity-60"
+                    >
+                      <span className="block font-semibold text-[#30213f]">{school.school_name}</span>
+                      <span className="mt-1 block text-xs text-[#766d7d]">Select to continue</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
 
             {step === 'otp' && (
@@ -168,7 +190,7 @@ export default function TeacherLogin() {
                   className="w-full mt-3 text-center text-sm"
                   style={{ color: '#888' }}
                 >
-                  ← Use a different phone or email
+                  ← Use a different email address
                 </button>
               </div>
             )}
