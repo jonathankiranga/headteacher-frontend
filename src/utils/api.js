@@ -42,14 +42,19 @@ api.interceptors.response.use(undefined, async (error) => {
   return Promise.reject(error);
 });
 
-// Auth (principle portal: head door only)
-export async function requestTeacherOtp(phone, email, role = 'head') {
-  const { data } = await api.post('/api/teachers/request-otp', { phone, email, role });
+// Staff authentication: verify email first, then select one of its school memberships.
+export async function requestTeacherOtp(phone, email) {
+  const { data } = await api.post('/api/teachers/request-otp', { phone, email });
   return data;
 }
 
-export async function verifyTeacherOtp(session_id, code, role = 'head') {
-  const { data } = await api.post('/api/teachers/verify-otp', { session_id, code, role });
+export async function verifyTeacherOtp(session_id, code) {
+  const { data } = await api.post('/api/teachers/verify-otp', { session_id, code });
+  return data;
+}
+
+export async function selectTeacherSchool(session_id, school_id) {
+  const { data } = await api.post('/api/teachers/select-school', { session_id, school_id });
   return data;
 }
 
