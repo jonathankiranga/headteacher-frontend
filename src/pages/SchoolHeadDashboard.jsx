@@ -86,9 +86,13 @@ function AddTeacherModal({ schoolId, onClose, onAdded }) {
             <select value={newRole} onChange={e => setNewRole(e.target.value)} className="input-field">
               <option value="teacher">Teacher</option>
               <option value="bursar">Bursar</option>
+              <option value="head">Headteacher (school administrator)</option>
             </select>
             {newRole === 'bursar' && (
               <p className="text-xs mt-1" style={{ color: '#7B4F9B' }}>Bursar signs into Bazar Pay to manage school fees.</p>
+            )}
+            {newRole === 'head' && (
+              <p className="text-xs mt-1" style={{ color: '#7B4F9B' }}>Headteachers can manage school staff, classes, learning areas and student records. You may appoint more than one.</p>
             )}
           </div>
           {error && <p className="text-xs mb-3" style={{ color: '#C62828' }}>{error}</p>}
@@ -299,17 +303,57 @@ export default function SchoolHeadDashboard() {
     api.get(`/api/fees/classes?school_id=${schoolId}`).then(r => setAllClasses(r.data.classes || [])).catch(() => {});
   }, [schoolId]);
 
-  async function handleDelete(tid) {
-    if (!window.confirm('Remove this teacher?')) return;
-    setDeleting(tid);
-    try { await deleteTeacher(schoolId, tid); loadTeachers(); } catch (e) { /* ignore */ }
-    setDeleting(null);
+  function finishOwnHeadteacherAccess() {
+    ['session_id', 'teacher_id', 'school_id', 'role'].forEach(key => sessionStorage.removeItem(key));
+    navigate('/teacher/login', { replace: true });
+  }
+
+  async function handleDelete(t) {
+    const isSelf = t.teacher_id === teacherId;
+    const message = isSelf
+      ? 'Remove your own headteacher access? You will be signed out immediately. This is allowed only if another active headteacher remains.'
+      : `Remove ${t.full_name} from this school? Their historical records will be retained and their access deactivated.`;
+    if (!window.confirm(message)) return;
+    setDeleting(t.teacher_id);
+    try {
+      await deleteTeacher(schoolId, t.teacher_id);
+      if (isSelf) finishOwnHeadteacherAccess();
+      else await loadTeachers();
+    } catch (e) {
+      window.alert(e.response?.data?.error || 'Could not remove this staff member.');
+    } finally { setDeleting(null); }
   }
 
   async function handleToggleActive(t) {
+    const nextActive = t.active === 0;
+    const isSelf = t.teacher_id === teacherId;
+    if (!nextActive && isSelf && !window.confirm('Deactivate your own headteacher access? You will be signed out. Another active headteacher must remain.')) return;
     setDeleting(t.teacher_id);
-    try { await setTeacherActive(schoolId, t.teacher_id, t.active === 0); loadTeachers(); } catch (e) { /* ignore */ }
-    setDeleting(null);
+    try {
+      await setTeacherActive(schoolId, t.teacher_id, nextActive);
+      if (!nextActive && isSelf) finishOwnHeadteacherAccess();
+      else await loadTeachers();
+    } catch (e) {
+      window.alert(e.response?.data?.error || 'Could not update staff access.');
+    } finally { setDeleting(null); }
+  }
+
+  async function handleRoleChange(t, nextRole) {
+    if (!nextRole || nextRole === t.role) return;
+    const isSelf = t.teacher_id === teacherId;
+    const message = isSelf
+      ? `Change your own role from Headteacher to ${nextRole}? You will lose headteacher access and be signed out. Another active headteacher must remain.`
+      : `Change ${t.full_name}'s role to ${nextRole}?`;
+    if (!window.confirm(message)) { await loadTeachers(); return; }
+    setDeleting(t.teacher_id);
+    try {
+      await api.patch(`/api/school-head/${schoolId}/teachers/${t.teacher_id}`, { role: nextRole });
+      if (isSelf && nextRole !== 'head') finishOwnHeadteacherAccess();
+      else await loadTeachers();
+    } catch (e) {
+      window.alert(e.response?.data?.error || 'Could not change this staff role.');
+      await loadTeachers();
+    } finally { setDeleting(null); }
   }
 
   return (
@@ -393,19 +437,26 @@ export default function SchoolHeadDashboard() {
                             className="text-xs px-3 py-1.5 rounded-lg font-medium" style={{ backgroundColor: 'rgba(123,79,155,0.08)', color: '#7B4F9B' }}>Exams</button>
                           <button onClick={() => { setAssignTeacher(t); setShowAssign(true); }}
                             className="text-xs px-3 py-1.5 rounded-lg font-medium" style={{ backgroundColor: 'rgba(46,125,50,0.08)', color: '#2E7D32' }}>Classes</button>
-                          {t.role !== 'head' && (
-                            <>
-                              <button onClick={() => handleToggleActive(t)} disabled={deleting === t.teacher_id}
-                                className="text-xs px-3 py-1.5 rounded-lg font-medium"
-                                style={{ backgroundColor: t.active === 0 ? 'rgba(46,125,50,0.08)' : 'rgba(255,235,238,1)', color: t.active === 0 ? '#2E7D32' : '#C62828' }}>
-                                {deleting === t.teacher_id ? '...' : (t.active === 0 ? 'Activate' : 'Deactivate')}
-                              </button>
-                              <button onClick={() => handleDelete(t.teacher_id)} disabled={deleting === t.teacher_id}
-                                className="text-xs px-3 py-1.5 rounded-lg font-medium" style={{ backgroundColor: '#FFEBEE', color: '#C62828' }}>
-                                {deleting === t.teacher_id ? '...' : 'Remove'}
-                              </button>
-                            </>
-                          )}
+                          <select
+                            value={t.role}
+                            onChange={e => handleRoleChange(t, e.target.value)}
+                            disabled={deleting === t.teacher_id}
+                            aria-label={`Change role for ${t.full_name}`}
+                            className="text-xs rounded-lg border px-2 py-1.5"
+                            title="Change this staff member's school role">
+                            <option value="teacher">Teacher</option>
+                            <option value="bursar">Bursar</option>
+                            <option value="head">Headteacher</option>
+                          </select>
+                          <button onClick={() => handleToggleActive(t)} disabled={deleting === t.teacher_id}
+                            className="text-xs px-3 py-1.5 rounded-lg font-medium"
+                            style={{ backgroundColor: t.active === 0 ? 'rgba(46,125,50,0.08)' : 'rgba(255,235,238,1)', color: t.active === 0 ? '#2E7D32' : '#C62828' }}>
+                            {deleting === t.teacher_id ? '...' : (t.active === 0 ? 'Activate' : 'Deactivate')}
+                          </button>
+                          <button onClick={() => handleDelete(t)} disabled={deleting === t.teacher_id}
+                            className="text-xs px-3 py-1.5 rounded-lg font-medium" style={{ backgroundColor: '#FFEBEE', color: '#C62828' }}>
+                            {deleting === t.teacher_id ? '...' : 'Remove'}
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -430,7 +481,7 @@ export default function SchoolHeadDashboard() {
         <HelpSection icon="➕" title="Adding a staff member">
           <HelpStep n={1}>Tap <strong>+ Teacher</strong>.</HelpStep>
           <HelpStep n={2}>Enter their full name, phone number (for OTP login), and optionally an email address.</HelpStep>
-          <HelpStep n={3}>Choose their <strong>role</strong>: Teacher (takes attendance, enters scores) or Bursar (manages fees in Bazar Pay).</HelpStep>
+          <HelpStep n={3}>Choose their <strong>role</strong>: Teacher, Bursar, or Headteacher. You can appoint multiple headteachers and change roles later.</HelpStep>
           <HelpStep n={4}>Tap <strong>Add</strong>. They can now log in using the OTP sent to their phone.</HelpStep>
         </HelpSection>
         <HelpSection icon="🏫" title="Assigning classes">
