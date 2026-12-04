@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api, { getLearningAreas, createLearningArea, updateLearningArea, deleteLearningArea } from '../utils/api.js';
+import { getLearningAreas, createLearningArea, updateLearningArea, deleteLearningArea } from '../utils/api.js';
 import HelpPanel, { HelpSection, HelpStep, HelpTip } from '../components/HelpPanel.jsx';
 
 export default function LearningAreasManagementPage() {
@@ -21,8 +21,11 @@ export default function LearningAreasManagementPage() {
     if (!schoolId) return;
     setLoading(true);
     try {
-      const data = await getLearningAreas(schoolId);
-      setAreas(data.areas || data.learning_areas || []);
+      const levels = ['PP1','PP2','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7','Grade 8','Grade 9'];
+      const results = await Promise.all(levels.map(level => getLearningAreas(schoolId, level)));
+      const combined = results.flatMap((data, index) => (data.areas || []).map(area => ({ ...area, level_name: area.level_name || levels[index] })));
+      const unique = new Map(combined.map(area => [String(area.area_id), area]));
+      setAreas([...unique.values()].sort((a, b) => (a.level_name || '').localeCompare(b.level_name || '') || a.area_name.localeCompare(b.area_name)));
       setError('');
     } catch (err) {
       setError(err.response?.data?.error || 'Could not load learning areas.');
