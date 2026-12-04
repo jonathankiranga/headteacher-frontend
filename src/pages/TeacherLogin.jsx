@@ -43,7 +43,7 @@ export default function TeacherLogin() {
       sessionStorage.setItem('session_id', data.session_id);
       setSchools(data.schools || []);
       if ((data.schools || []).length === 1) {
-        await handleSelectSchool(data.schools[0].school_id);
+        await handleSelectSchool(data.schools[0].school_id, data.session_id);
       } else {
         setStep('school');
       }
@@ -53,11 +53,11 @@ export default function TeacherLogin() {
     setLoading(false);
   }
 
-  async function handleSelectSchool(schoolId) {
+  async function handleSelectSchool(schoolId, verificationSessionId = sessionId) {
     setLoading(true);
     setError('');
     try {
-      const data = await selectTeacherSchool(sessionId, schoolId);
+      const data = await selectTeacherSchool(verificationSessionId, schoolId);
       sessionStorage.setItem('session_id', data.session_id);
       sessionStorage.setItem('teacher_id', data.teacher_id);
       sessionStorage.setItem('school_id', data.school_id);
