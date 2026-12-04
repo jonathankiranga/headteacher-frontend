@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import PushManager from '../components/PushManager.jsx';
 import YearEndBanner from '../components/YearEndBanner.jsx';
@@ -85,6 +85,61 @@ function ModuleButton({ m, navigate }) {
   );
 }
 
+
+function AccordionSections({ sections, navigate }) {
+  const [openSection, setOpenSection] = useState(sections[0]?.id || null);
+
+  return (
+    <div>
+      {sections.map(section => {
+        const isOpen = openSection === section.id;
+        return (
+          <section key={section.id} style={{ marginBottom: 12, background: '#fff', border: '1px solid #E8E8ED', borderRadius: 13, overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.04)' }}>
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              aria-controls={`home-menu-${section.id}`}
+              onClick={() => setOpenSection(current => current === section.id ? null : section.id)}
+              style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '15px 16px', border: 'none', background: isOpen ? '#FAF8FC' : '#fff', textAlign: 'left', cursor: 'pointer' }}
+            >
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: 'block', fontSize: 14, fontWeight: 750, color: '#51485B' }}>{section.title}</span>
+                <span style={{ display: 'block', fontSize: 11, color: '#89838F', marginTop: 3 }}>{section.description}</span>
+              </span>
+              <span aria-hidden="true" style={{ color: '#7B4F9B', fontSize: 20, fontWeight: 700, transform: isOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s' }}>⌄</span>
+            </button>
+            {isOpen && (
+              <div id={`home-menu-${section.id}`} style={{ padding: '0 12px 12px' }}>
+                {section.id === 'reports' ? (
+                  <div style={{ border: '1px solid #EEEAF1', borderRadius: 10, overflow: 'hidden' }}>
+                    {section.items.map((item, index) => (
+                      <React.Fragment key={item.id}>
+                        <button type="button" onClick={() => navigate(item.route)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 13, padding: '14px 12px', border: 'none', background: '#fff', textAlign: 'left', cursor: 'pointer' }}>
+                          <span style={{ width: 38, height: 38, borderRadius: 10, background: '#F1EDF6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, flexShrink: 0 }}>{item.icon}</span>
+                          <span style={{ minWidth: 0, flex: 1 }}>
+                            <span style={{ display: 'block', fontSize: 13, fontWeight: 650, color: '#292631' }}>{item.label}</span>
+                            <span style={{ display: 'block', fontSize: 11, color: '#89838F', marginTop: 3 }}>{item.desc}</span>
+                          </span>
+                          <span style={{ color: '#A19AA9', fontSize: 19 }}>›</span>
+                        </button>
+                        {index < section.items.length - 1 && <div style={{ height: 1, background: '#EEEAF1', marginLeft: 12 }} />}
+                      </React.Fragment>
+                    ))}
+                  </div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(235px, 1fr))', gap: 9 }}>
+                    {section.items.map(item => <ModuleButton key={item.id} m={item} navigate={navigate} />)}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
 function HeadteacherHome({ navigate, schoolId, handleLogout }) {
   const quickActions = [
     { label: 'Register students', description: 'Add one student or import a class list', icon: '🎒', route: '/students', color: '#6D4290' },
@@ -144,35 +199,7 @@ function HeadteacherHome({ navigate, schoolId, handleLogout }) {
           <div style={{ fontSize: 12, color: '#77717F', marginTop: 3 }}>All your school tools, organised by the work they support.</div>
         </div>
 
-        {headteacherSections.map(section => (
-          <section key={section.id} style={{ marginBottom: 21 }}>
-            <div style={{ marginBottom: 9 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: '#51485B' }}>{section.title}</div>
-              <div style={{ fontSize: 11, color: '#89838F', marginTop: 2 }}>{section.description}</div>
-            </div>
-            {section.id === 'reports' ? (
-              <div style={{ background: '#fff', border: '1px solid #E8E8ED', borderRadius: 13, overflow: 'hidden' }}>
-                {section.items.map((item, index) => (
-                  <React.Fragment key={item.id}>
-                    <button onClick={() => navigate(item.route)} style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 13, padding: '14px 15px', border: 'none', background: '#fff', textAlign: 'left', cursor: 'pointer' }}>
-                      <span style={{ width: 38, height: 38, borderRadius: 10, background: '#F1EDF6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 19, flexShrink: 0 }}>{item.icon}</span>
-                      <span style={{ minWidth: 0, flex: 1 }}>
-                        <span style={{ display: 'block', fontSize: 13, fontWeight: 650, color: '#292631' }}>{item.label}</span>
-                        <span style={{ display: 'block', fontSize: 11, color: '#89838F', marginTop: 3 }}>{item.desc}</span>
-                      </span>
-                      <span style={{ color: '#A19AA9', fontSize: 19 }}>›</span>
-                    </button>
-                    {index < section.items.length - 1 && <div style={{ height: 1, background: '#EEEAF1', marginLeft: 15 }} />}
-                  </React.Fragment>
-                ))}
-              </div>
-            ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(235px, 1fr))', gap: 9 }}>
-                {section.items.map(item => <ModuleButton key={item.id} m={item} navigate={navigate} />)}
-              </div>
-            )}
-          </section>
-        ))}
+        <AccordionSections sections={headteacherSections} navigate={navigate} />
       </div>
     </div>
   );
@@ -240,17 +267,7 @@ function TeacherHome({ navigate, handleLogout }) {
           </div>
         </section>
 
-        {teacherSections.map(section => (
-          <section key={section.id} style={{ marginTop: 25, marginBottom: 21 }}>
-            <div style={{ marginBottom: 9 }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: '#51485B' }}>{section.title}</div>
-              <div style={{ fontSize: 11, color: '#89838F', marginTop: 2 }}>{section.description}</div>
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(235px, 1fr))', gap: 9 }}>
-              {section.items.map(item => <ModuleButton key={item.id} m={item} navigate={navigate} />)}
-            </div>
-          </section>
-        ))}
+        <AccordionSections sections={teacherSections} navigate={navigate} />
       </main>
     </div>
   );
