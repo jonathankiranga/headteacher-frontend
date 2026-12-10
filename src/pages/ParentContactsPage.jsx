@@ -15,6 +15,17 @@ export default function ParentContactsPage() {
   const [error, setError] = useState('');
   const [formError, setFormError] = useState('');
   const [notice, setNotice] = useState('');
+  const [managing, setManaging] = useState(null);
+  const [relationshipRows, setRelationshipRows] = useState([]);
+  const [schoolStudents, setSchoolStudents] = useState([]);
+  const [studentSearch, setStudentSearch] = useState('');
+  const [selectedStudentId, setSelectedStudentId] = useState('');
+  const [relationshipType, setRelationshipType] = useState('Parent/Guardian');
+  const [isPrimary, setIsPrimary] = useState(false);
+  const [canViewResults, setCanViewResults] = useState(true);
+  const [canViewFees, setCanViewFees] = useState(true);
+  const [relationshipBusy, setRelationshipBusy] = useState(false);
+  const [relationshipError, setRelationshipError] = useState('');
 
   async function loadParents() {
     if (!schoolId) {
@@ -95,6 +106,66 @@ export default function ParentContactsPage() {
     }
   }
 
+  async function openStudentManager(parent) {
+    setManaging(parent);
+    setRelationshipError('');
+    setRelationshipRows([]);
+    setSchoolStudents([]);
+    setStudentSearch('');
+    setSelectedStudentId('');
+    setRelationshipType('Parent/Guardian');
+    setIsPrimary(false);
+    setCanViewResults(true);
+    setCanViewFees(true);
+    setRelationshipBusy(true);
+    try {
+      const [relationshipResponse, studentResponse] = await Promise.all([
+        api.get(`/api/school-head/${encodeURIComponent(schoolId)}/parents/${parent.parent_account_id}/students`),
+        api.get(`/api/school-head/${encodeURIComponent(schoolId)}/students`)
+      ]);
+      setRelationshipRows(relationshipResponse.data.students || []);
+      setSchoolStudents(studentResponse.data.students || []);
+    } catch (err) {
+      setRelationshipError(err.response?.data?.error || 'Unable to load student relationships.');
+    } finally { setRelationshipBusy(false); }
+  }
+
+  async function linkStudent(e) {
+    e.preventDefault();
+    if (!managing || !selectedStudentId) return;
+    setRelationshipBusy(true);
+    setRelationshipError('');
+    try {
+      await api.post(`/api/school-head/${encodeURIComponent(schoolId)}/parents/${managing.parent_account_id}/students`,
+        { student_id: selectedStudentId, relationship_type: relationshipType, is_primary: isPrimary,
+          can_view_results: canViewResults, can_view_fees: canViewFees });
+      await openStudentManager(managing);
+      await loadParents();
+    } catch (err) {
+      setRelationshipError(err.response?.data?.error || 'Unable to link this student.');
+    } finally { setRelationshipBusy(false); }
+  }
+
+  async function deactivateRelationship(student) {
+    if (!managing || !window.confirm(`Deactivate ${student.student_name} from this parent account? Parent Portal access to this student will be removed.`)) return;
+    setRelationshipBusy(true);
+    setRelationshipError('');
+    try {
+      await api.delete(`/api/school-head/${encodeURIComponent(schoolId)}/parents/${managing.parent_account_id}/students/${encodeURIComponent(student.student_id)}`);
+      await openStudentManager(managing);
+      await loadParents();
+    } catch (err) {
+      setRelationshipError(err.response?.data?.error || 'Unable to deactivate this relationship.');
+    } finally { setRelationshipBusy(false); }
+  }
+
+  const activeStudentIds = new Set(relationshipRows.filter(r => r.status === 'active').map(r => String(r.student_id)));
+  const availableStudents = schoolStudents.filter(student =>
+    !activeStudentIds.has(String(student.student_id)) &&
+    [student.full_name, student.student_id, student.admission_number, student.class_name]
+      .some(value => String(value || '').toLowerCase().includes(studentSearch.trim().toLowerCase()))
+  );
+
   return (
     <div style={{ background: '#F8F8F8', minHeight: '100vh', paddingBottom: 90 }}>
       <div style={{ background: '#fff', borderBottom: '1px solid #EAE7ED', position: 'sticky', top: 0, zIndex: 20 }}>
@@ -137,6 +208,7 @@ export default function ParentContactsPage() {
                 {parent.student_names && <div style={{ borderTop: '1px solid #F0EDF2', marginTop: 11, paddingTop: 9, color: '#777', fontSize: 12 }}>Linked students: {parent.student_names}</div>}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
                   <button onClick={() => openEditor(parent)} style={{ border: '1px solid #DDD5E5', borderRadius: 8, padding: '8px 11px', background: '#fff', color: '#6D4290', fontSize: 12, fontWeight: 650, cursor: 'pointer' }}>Manage Email</button>
+                  <button onClick={() => openStudentManager(parent)} style={{ border: '1px solid #DDD5E5', borderRadius: 8, padding: '8px 11px', background: '#fff', color: '#6D4290', fontSize: 12, fontWeight: 650, cursor: 'pointer' }}>Manage Students</button>
                   <button onClick={() => sendPortalLink(parent)} disabled={!parent.email || sendingId === parent.parent_account_id} style={{ border: 0, borderRadius: 8, padding: '8px 11px', background: !parent.email ? '#EEE' : '#7B4F9B', color: !parent.email ? '#999' : '#fff', fontSize: 12, fontWeight: 650, cursor: parent.email ? 'pointer' : 'not-allowed' }}>
                     {sendingId === parent.parent_account_id ? 'Sending...' : 'Send Parent Portal Link'}
                   </button>
@@ -163,6 +235,56 @@ export default function ParentContactsPage() {
           </form>
         </div>
       )}
+      {managing && (
+        <div role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !relationshipBusy) setManaging(null); }} style={{ position: 'fixed', inset: 0, zIndex: 70, background: 'rgba(20,15,25,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 14 }}>
+          <section style={{ width: '100%', maxWidth: 720, maxHeight: '90vh', overflowY: 'auto', background: '#fff', borderRadius: 14, padding: 20, boxShadow: '0 15px 50px rgba(0,0,0,0.2)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
+              <div><h2 style={{ fontSize: 18, fontWeight: 750, color: '#302A35', margin: 0 }}>Manage Parent–Student Links</h2>
+                <p style={{ fontSize: 12, color: '#777', margin: '5px 0 16px' }}>{managing.parent_name} · {managing.phone || 'No phone recorded'}</p></div>
+              <button type="button" onClick={() => setManaging(null)} disabled={relationshipBusy} style={{ border: 0, background: 'none', color: '#777', fontSize: 18, cursor: 'pointer' }}>✕</button>
+            </div>
+            <h3 style={{ fontSize: 13, fontWeight: 700, color: '#51485B', margin: '0 0 9px' }}>Current relationships</h3>
+            {relationshipBusy && relationshipRows.length === 0 ? <p style={{ color: '#888', fontSize: 12 }}>Loading relationships...</p> :
+              relationshipRows.length === 0 ? <p style={{ color: '#888', fontSize: 12 }}>No relationship records found for this parent in this school.</p> : (
+                <div style={{ display: 'grid', gap: 8, marginBottom: 18 }}>
+                  {relationshipRows.map(student => <div key={student.relationship_id} style={{ border: '1px solid #ECE8EF', borderRadius: 9, padding: 11, display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center' }}>
+                    <div style={{ minWidth: 0 }}><div style={{ color: '#302A35', fontWeight: 650, fontSize: 13 }}>{student.student_name}</div>
+                      <div style={{ color: '#777', fontSize: 11, marginTop: 3 }}>{student.student_id} · {student.class_name || 'No class'} · {student.relationship_type || 'Parent/Guardian'}{Number(student.is_primary) ? ' · Primary contact' : ''}</div>
+                      <div style={{ color: student.status === 'active' ? '#2E7D32' : '#A15C00', fontSize: 11, marginTop: 3 }}>{student.status === 'active' ? 'Active link' : 'Inactive link'} · Results: {Number(student.can_view_results) ? 'Yes' : 'No'} · Fees: {Number(student.can_view_fees) ? 'Yes' : 'No'}</div></div>
+                    {student.status === 'active' && <button type="button" disabled={relationshipBusy} onClick={() => deactivateRelationship(student)} style={{ flexShrink: 0, border: '1px solid #E5CACA', borderRadius: 7, padding: '7px 9px', background: '#FFF8F8', color: '#B3261E', fontSize: 11, cursor: 'pointer' }}>Deactivate</button>}
+                  </div>)}
+                </div>
+              )}
+            <div style={{ borderTop: '1px solid #EEEAF1', paddingTop: 15 }}>
+              <h3 style={{ fontSize: 13, fontWeight: 700, color: '#51485B', margin: '0 0 9px' }}>Link another student</h3>
+              <form onSubmit={linkStudent}>
+                <input value={studentSearch} onChange={e => setStudentSearch(e.target.value)} placeholder="Search student by name, admission number or ID..." style={{ width: '100%', padding: 10, border: '1px solid #DDD7E3', borderRadius: 8, fontSize: 12, boxSizing: 'border-box', marginBottom: 8 }} />
+                <select value={selectedStudentId} onChange={e => setSelectedStudentId(e.target.value)} required style={{ width: '100%', padding: 10, border: '1px solid #DDD7E3', borderRadius: 8, fontSize: 12, boxSizing: 'border-box', background: '#fff' }}>
+                  <option value="">Select a student</option>
+                  {availableStudents.map(student => <option key={student.student_id} value={student.student_id}>{student.full_name} · {student.student_id}{student.class_name ? ' · ' + student.class_name : ''}</option>)}
+                </select>
+                {availableStudents.length === 0 && <p style={{ fontSize: 11, color: '#888', margin: '6px 0' }}>No unlinked students match this search.</p>}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 9, marginTop: 10 }}>
+                  <label style={{ fontSize: 11, color: '#555' }}>Relationship
+                    <select value={relationshipType} onChange={e => setRelationshipType(e.target.value)} style={{ display: 'block', width: '100%', marginTop: 4, padding: 9, border: '1px solid #DDD7E3', borderRadius: 7, background: '#fff' }}>
+                      {['Parent/Guardian', 'Mother', 'Father', 'Guardian', 'Grandparent', 'Other'].map(value => <option key={value} value={value}>{value}</option>)}
+                    </select>
+                  </label>
+                  <label style={{ fontSize: 11, color: '#555', display: 'flex', alignItems: 'center', gap: 7, paddingTop: 17 }}><input type="checkbox" checked={isPrimary} onChange={e => setIsPrimary(e.target.checked)} /> Primary contact for this student</label>
+                  <label style={{ fontSize: 11, color: '#555', display: 'flex', alignItems: 'center', gap: 7 }}><input type="checkbox" checked={canViewResults} onChange={e => setCanViewResults(e.target.checked)} /> May view academic results</label>
+                  <label style={{ fontSize: 11, color: '#555', display: 'flex', alignItems: 'center', gap: 7 }}><input type="checkbox" checked={canViewFees} onChange={e => setCanViewFees(e.target.checked)} /> May view fee information</label>
+                </div>
+                {relationshipError && <p role="alert" style={{ color: '#B3261E', fontSize: 12, margin: '10px 0 0' }}>{relationshipError}</p>}
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 9, marginTop: 15 }}>
+                  <button type="button" disabled={relationshipBusy} onClick={() => setManaging(null)} style={{ border: 0, borderRadius: 8, padding: '10px 14px', background: '#F2F0F3', color: '#666', cursor: 'pointer' }}>Close</button>
+                  <button type="submit" disabled={relationshipBusy || !selectedStudentId} style={{ border: 0, borderRadius: 8, padding: '10px 15px', background: '#7B4F9B', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>{relationshipBusy ? 'Saving...' : 'Link Student'}</button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
+      )}
+
     </div>
   );
 }
