@@ -203,14 +203,14 @@ export default function ParentContactsPage() {
                       {parent.email ? (parent.email_verified_at ? 'Email verified' : 'Email not verified') : 'Email not provided'}
                     </div>
                   </div>
-                  <div style={{ textAlign: 'right', flexShrink: 0, fontSize: 11, color: '#777' }}>{Number(parent.student_count || 0)} student(s)</div>
+                  <div style={{ textAlign: 'right', flexShrink: 0, fontSize: 11, color: '#777' }}>{Number(parent.student_count || 0)} active · {Number(parent.inactive_student_count || 0)} inactive</div>
                 </div>
                 {parent.student_names && <div style={{ borderTop: '1px solid #F0EDF2', marginTop: 11, paddingTop: 9, color: '#777', fontSize: 12 }}>Linked students: {parent.student_names}</div>}
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
                   <button onClick={() => openEditor(parent)} style={{ border: '1px solid #DDD5E5', borderRadius: 8, padding: '8px 11px', background: '#fff', color: '#6D4290', fontSize: 12, fontWeight: 650, cursor: 'pointer' }}>Manage Email</button>
                   <button onClick={() => openStudentManager(parent)} style={{ border: '1px solid #DDD5E5', borderRadius: 8, padding: '8px 11px', background: '#fff', color: '#6D4290', fontSize: 12, fontWeight: 650, cursor: 'pointer' }}>Manage Students</button>
-                  <button onClick={() => sendPortalLink(parent)} disabled={!parent.email || sendingId === parent.parent_account_id} style={{ border: 0, borderRadius: 8, padding: '8px 11px', background: !parent.email ? '#EEE' : '#7B4F9B', color: !parent.email ? '#999' : '#fff', fontSize: 12, fontWeight: 650, cursor: parent.email ? 'pointer' : 'not-allowed' }}>
-                    {sendingId === parent.parent_account_id ? 'Sending...' : 'Send Parent Portal Link'}
+                  <button onClick={() => sendPortalLink(parent)} disabled={!parent.email || Number(parent.student_count || 0) === 0 || sendingId === parent.parent_account_id} style={{ border: 0, borderRadius: 8, padding: '8px 11px', background: !parent.email || Number(parent.student_count || 0) === 0 ? '#EEE' : '#7B4F9B', color: !parent.email || Number(parent.student_count || 0) === 0 ? '#999' : '#fff', fontSize: 12, fontWeight: 650, cursor: parent.email && Number(parent.student_count || 0) > 0 ? 'pointer' : 'not-allowed' }}>
+                    {sendingId === parent.parent_account_id ? 'Sending...' : Number(parent.student_count || 0) === 0 ? 'No Active Students' : 'Send Parent Portal Link'}
                   </button>
                 </div>
               </section>
