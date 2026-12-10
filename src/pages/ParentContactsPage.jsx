@@ -13,6 +13,7 @@ export default function ParentContactsPage() {
   const [saving, setSaving] = useState(false);
   const [sendingId, setSendingId] = useState(null);
   const [error, setError] = useState('');
+  const [formError, setFormError] = useState('');
   const [notice, setNotice] = useState('');
 
   async function loadParents() {
@@ -47,6 +48,7 @@ export default function ParentContactsPage() {
     setEditing(parent);
     setEmail(parent.email || '');
     setError('');
+    setFormError('');
     setNotice('');
   }
 
@@ -55,6 +57,7 @@ export default function ParentContactsPage() {
     if (!editing) return;
     setSaving(true);
     setError('');
+    setFormError('');
     setNotice('');
     try {
       const { data } = await api.put(
@@ -65,7 +68,7 @@ export default function ParentContactsPage() {
       setEditing(null);
       await loadParents();
     } catch (err) {
-      setError(err.response?.data?.error || 'Unable to save parent email.');
+      setFormError(err.response?.data?.error || 'Unable to save parent email.');
     } finally {
       setSaving(false);
     }
@@ -152,6 +155,7 @@ export default function ParentContactsPage() {
             <label htmlFor="parent-email" style={{ display: 'block', fontSize: 12, color: '#555', fontWeight: 650, marginBottom: 6 }}>Email address</label>
             <input id="parent-email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="parent@example.com" autoComplete="email" style={{ width: '100%', padding: 11, border: '1px solid #D9D2DF', borderRadius: 8, boxSizing: 'border-box', fontSize: 14 }} />
             <p style={{ fontSize: 11, lineHeight: 1.5, color: '#888', margin: '9px 0 16px' }}>Entering an email does not verify it. The parent must complete OTP verification before using that email to sign in. Leave the field empty to remove the email.</p>
+            {formError && <p role="alert" style={{ fontSize: 12, color: '#B71C1C', margin: '0 0 12px' }}>{formError}</p>}
             <div style={{ display: 'flex', gap: 9 }}>
               <button type="button" disabled={saving} onClick={() => setEditing(null)} style={{ flex: 1, padding: 11, border: 0, borderRadius: 8, background: '#F2F0F3', color: '#666', cursor: 'pointer' }}>Cancel</button>
               <button type="submit" disabled={saving} style={{ flex: 1, padding: 11, border: 0, borderRadius: 8, background: '#7B4F9B', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>{saving ? 'Saving...' : 'Save Email'}</button>
