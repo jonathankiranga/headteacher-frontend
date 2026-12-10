@@ -38,7 +38,11 @@ function StudentFormModal({ schoolId, student, classes, onClose, onSaved }) {
       if (student) {
         await api.put(`/api/school-head/${schoolId}/students/${student.student_id}`, form);
       } else {
-        await api.post(`/api/school-head/${schoolId}/students`, form);
+        await api.post(`/api/school-head/${schoolId}/students`, {
+          ...form,
+          parent_phone: form.guardian_phone,
+          parent_name: form.guardian_name
+        });
       }
       onSaved();
       onClose();
