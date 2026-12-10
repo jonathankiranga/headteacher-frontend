@@ -109,6 +109,8 @@ export default function ParentContactsPage() {
   async function openStudentManager(parent) {
     setManaging(parent);
     setRelationshipError('');
+    setRelationshipRows([]);
+    setSchoolStudents([]);
     setStudentSearch('');
     setSelectedStudentId('');
     setRelationshipType('Parent/Guardian');
