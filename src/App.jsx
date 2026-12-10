@@ -14,6 +14,7 @@ import ClassReportPage from './pages/ClassReportPage.jsx';
 import CompetencyRatingsPage from './pages/CompetencyRatingsPage.jsx';
 import CATManagementPage from './pages/CATManagementPage.jsx';
 import StudentListPage from './pages/StudentListPage.jsx';
+import ParentContactsPage from './pages/ParentContactsPage.jsx';
 import PromotionPage from './pages/PromotionPage.jsx';
 import ClassManagementPage from './pages/ClassManagementPage.jsx';
 import LearningAreasManagementPage from './pages/LearningAreasManagementPage.jsx';
@@ -46,6 +47,7 @@ function AppLayout() {
         <Route path="/competency-ratings" element={<CompetencyRatingsPage />} />
         <Route path="/cat-management" element={<CATManagementPage />} />
         <Route path="/students" element={<StudentListPage />} />
+        <Route path="/parents" element={<ParentContactsPage />} />
         <Route path="/promotion" element={<PromotionPage />} />
         <Route path="/classes" element={<ClassManagementPage />} />
         <Route path="/learning-areas" element={<LearningAreasManagementPage />} />

@@ -36,6 +36,7 @@ const groups = [
     items: [
       { id: 'teachers', label: 'Staff', icon: '👥', desc: 'Manage teachers, bursars and class assignments', color: '#2563EB', route: '/school-head', roles: ['head'] },
       { id: 'students', label: 'Students', icon: '🎒', desc: 'View, add and promote students', color: '#7B4F9B', route: '/students', roles: ['head'] },
+      { id: 'parents', label: 'Parents & Contacts', icon: '👪', desc: 'Manage parent emails and send Parent Portal links', color: '#7B4F9B', route: '/parents', roles: ['head'] },
       { id: 'classes', label: 'Classes', icon: '🏫', desc: 'Manage class levels and streams', color: '#0277BD', route: '/classes', roles: ['head'] },
       { id: 'cat-management', label: 'CAT Sessions', icon: '🗂️', desc: 'Create sessions, subjects and sub-areas', color: '#4A148C', route: '/cat-management', roles: ['head'] },
       { id: 'fees', label: 'Fee Structure', icon: '💰', desc: 'Set up fees and track collections', color: '#059669', route: '/fees', roles: ['head'] },
@@ -143,13 +144,14 @@ function AccordionSections({ sections, navigate }) {
 function HeadteacherHome({ navigate, schoolId, handleLogout }) {
   const quickActions = [
     { label: 'Register students', description: 'Add one student or import a class list', icon: '🎒', route: '/students', color: '#6D4290' },
+    { label: 'Parent contacts', description: 'Manage parent emails and send Parent Portal links', icon: '👪', route: '/parents', color: '#7B4F9B' },
     { label: 'Record attendance', description: 'Open the daily class register', icon: '📋', route: '/teacher/attendance', color: '#256D5A' },
     { label: 'Enter CAT scores', description: 'Record learner assessment results', icon: '📝', route: '/exams', color: '#B66A18' },
     { label: 'Manage staff', description: 'Teachers, bursars and class assignments', icon: '👥', route: '/school-head', color: '#2864A5' },
   ];
 
   const headteacherSections = [
-    { id: 'learners', title: 'Learners & classes', description: 'Keep enrolment and class records up to date.', items: groups.find(g => g.id === 'management').items.filter(m => ['students', 'classes', 'promotion'].includes(m.id)) },
+    { id: 'learners', title: 'Learners & classes', description: 'Keep enrolment and class records up to date.', items: groups.find(g => g.id === 'management').items.filter(m => ['students', 'parents', 'classes', 'promotion'].includes(m.id)) },
     { id: 'teaching', title: 'Teaching & assessment', description: 'Manage daily teaching, assessments and CBC records.', items: [...groups.find(g => g.id === 'daily').items, ...groups.find(g => g.id === 'management').items.filter(m => m.id === 'cat-management')] },
     { id: 'finance', title: 'Finance', description: 'Configure the school fee structure and collections.', items: groups.find(g => g.id === 'management').items.filter(m => m.id === 'fees') },
     { id: 'reports', title: 'Reports & performance', description: 'Review attendance and learner performance.', items: groups.find(g => g.id === 'reports').items },
