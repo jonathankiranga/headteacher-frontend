@@ -15,6 +15,7 @@ function StudentFormModal({ schoolId, student, classes, onClose, onSaved }) {
     admission_date: student?.admission_date || '',
     guardian_name: student?.guardian_name || '',
     guardian_phone: student?.guardian_phone || '',
+    guardian_email: student?.guardian_email || '',
     guardian_relationship: student?.guardian_relationship || '',
     address: student?.address || '',
     religion: student?.religion || '',
@@ -120,6 +121,12 @@ function StudentFormModal({ schoolId, student, classes, onClose, onSaved }) {
                 <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Phone</label>
                 <input name="guardian_phone" value={form.guardian_phone} onChange={handleChange} className="input-field" />
               </div>
+              {isEdit && (
+                <div className="col-span-2">
+                  <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Email</label>
+                  <input name="guardian_email" type="email" value={form.guardian_email} onChange={handleChange} className="input-field" placeholder="parent@example.com" autoComplete="email" />
+                </div>
+              )}
               <div className="col-span-2">
                 <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Relationship</label>
                 <input name="guardian_relationship" value={form.guardian_relationship} onChange={handleChange} className="input-field" />
