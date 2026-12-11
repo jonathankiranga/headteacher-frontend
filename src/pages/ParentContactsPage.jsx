@@ -26,6 +26,12 @@ export default function ParentContactsPage() {
   const [canViewFees, setCanViewFees] = useState(true);
   const [relationshipBusy, setRelationshipBusy] = useState(false);
   const [relationshipError, setRelationshipError] = useState('');
+  const [showAddParent, setShowAddParent] = useState(false);
+  const [schoolStudents, setSchoolStudentsForAdd] = useState([]);
+  const [newParent, setNewParent] = useState({ full_name: '', phone: '', email: '', student_id: '', relationship_type: 'Parent/Guardian' });
+  const [addingParent, setAddingParent] = useState(false);
+  const [addParentError, setAddParentError] = useState('');
+
 
   async function loadParents() {
     if (!schoolId) {
@@ -46,6 +52,35 @@ export default function ParentContactsPage() {
   }
 
   useEffect(() => { loadParents(); }, [schoolId]);
+  useEffect(() => {
+    if (!schoolId) return;
+    api.get(`/api/school-head/${encodeURIComponent(schoolId)}/students`)
+      .then(({ data }) => setSchoolStudentsForAdd(data.students || []))
+      .catch(() => {});
+  }, [schoolId]);
+
+  function openAddParent() {
+    setNewParent({ full_name: '', phone: '', email: '', student_id: '', relationship_type: 'Parent/Guardian' });
+    setAddParentError('');
+    setShowAddParent(true);
+  }
+
+  async function createParent(e) {
+    e.preventDefault();
+    setAddingParent(true);
+    setAddParentError('');
+    try {
+      const { data } = await api.post(`/api/school-head/${encodeURIComponent(schoolId)}/parents`, newParent);
+      setNotice(data.created_or_reused
+        ? 'Parent account created or matched and linked as the student’s primary parent.'
+        : 'Parent account saved.');
+      setShowAddParent(false);
+      await loadParents();
+    } catch (err) {
+      setAddParentError(err.response?.data?.error || 'Unable to create or link the parent.');
+    } finally { setAddingParent(false); }
+  }
+
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -176,7 +211,10 @@ export default function ParentContactsPage() {
               <h1 style={{ fontSize: 19, fontWeight: 750, color: '#302A35', margin: 0 }}>Parents & Contacts</h1>
               <p style={{ fontSize: 12, color: '#888', margin: '4px 0 0' }}>Manage parent email addresses and send Parent Portal access links.</p>
             </div>
-            <button onClick={loadParents} disabled={loading} style={{ border: 0, borderRadius: 8, padding: '9px 12px', background: '#F1EDF5', color: '#6D4290', fontWeight: 650, cursor: 'pointer' }}>Refresh</button>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+              <button onClick={openAddParent} style={{ border: 0, borderRadius: 8, padding: '9px 12px', background: '#7B4F9B', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>+ Add Parent</button>
+              <button onClick={loadParents} disabled={loading} style={{ border: 0, borderRadius: 8, padding: '9px 12px', background: '#F1EDF5', color: '#6D4290', fontWeight: 650, cursor: 'pointer' }}>Refresh</button>
+            </div>
           </div>
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search parent, phone, email or student..." style={{ width: '100%', marginTop: 14, padding: 11, border: '1px solid #DDD7E3', borderRadius: 9, fontSize: 13, boxSizing: 'border-box' }} />
         </div>
@@ -218,6 +256,36 @@ export default function ParentContactsPage() {
           </div>
         )}
       </main>
+
+      {showAddParent && (
+        <div role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !addingParent) setShowAddParent(false); }} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(20,15,25,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+          <form onSubmit={createParent} style={{ width: '100%', maxWidth: 500, maxHeight: '90vh', overflowY: 'auto', background: '#fff', borderRadius: 14, padding: 20, boxShadow: '0 15px 50px rgba(0,0,0,0.2)' }}>
+            <h2 style={{ fontSize: 18, fontWeight: 750, color: '#302A35', margin: '0 0 6px' }}>Add Parent Account</h2>
+            <p style={{ fontSize: 12, color: '#777', margin: '0 0 15px' }}>The phone number identifies the parent account. If it already exists, the existing account will be reused.</p>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 650, color: '#555', marginBottom: 5 }}>Parent full name *</label>
+            <input required value={newParent.full_name} onChange={e => setNewParent({ ...newParent, full_name: e.target.value })} placeholder="Parent or guardian name" style={{ width: '100%', padding: 11, border: '1px solid #D9D2DF', borderRadius: 8, boxSizing: 'border-box', marginBottom: 11 }} />
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 650, color: '#555', marginBottom: 5 }}>Phone number *</label>
+            <input required value={newParent.phone} onChange={e => setNewParent({ ...newParent, phone: e.target.value })} placeholder="07... or 254..." autoComplete="tel" style={{ width: '100%', padding: 11, border: '1px solid #D9D2DF', borderRadius: 8, boxSizing: 'border-box', marginBottom: 11 }} />
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 650, color: '#555', marginBottom: 5 }}>Email (optional)</label>
+            <input type="email" value={newParent.email} onChange={e => setNewParent({ ...newParent, email: e.target.value })} placeholder="parent@example.com" autoComplete="email" style={{ width: '100%', padding: 11, border: '1px solid #D9D2DF', borderRadius: 8, boxSizing: 'border-box', marginBottom: 11 }} />
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 650, color: '#555', marginBottom: 5 }}>Link to student *</label>
+            <select required value={newParent.student_id} onChange={e => setNewParent({ ...newParent, student_id: e.target.value })} style={{ width: '100%', padding: 11, border: '1px solid #D9D2DF', borderRadius: 8, background: '#fff', boxSizing: 'border-box', marginBottom: 11 }}>
+              <option value="">Select a student</option>
+              {schoolStudentsForAdd.map(student => <option key={student.student_id} value={student.student_id}>{student.full_name} · {student.student_id}{student.class_name ? ' · ' + student.class_name : ''}</option>)}
+            </select>
+            <label style={{ display: 'block', fontSize: 12, fontWeight: 650, color: '#555', marginBottom: 5 }}>Relationship</label>
+            <select value={newParent.relationship_type} onChange={e => setNewParent({ ...newParent, relationship_type: e.target.value })} style={{ width: '100%', padding: 11, border: '1px solid #D9D2DF', borderRadius: 8, background: '#fff', boxSizing: 'border-box', marginBottom: 12 }}>
+              {['Parent/Guardian', 'Mother', 'Father', 'Guardian', 'Grandparent', 'Other'].map(value => <option key={value} value={value}>{value}</option>)}
+            </select>
+            <p style={{ fontSize: 11, color: '#777', lineHeight: 1.5, margin: '0 0 14px' }}>The new or matched parent will be linked as the primary contact for this student. Any previous primary designation for this student will be cleared. The parent must verify an entered email through OTP before using it to sign in.</p>
+            {addParentError && <p role="alert" style={{ color: '#B3261E', fontSize: 12, margin: '0 0 12px' }}>{addParentError}</p>}
+            <div style={{ display: 'flex', gap: 9 }}>
+              <button type="button" disabled={addingParent} onClick={() => setShowAddParent(false)} style={{ flex: 1, padding: 11, border: 0, borderRadius: 8, background: '#F2F0F3', color: '#666' }}>Cancel</button>
+              <button type="submit" disabled={addingParent || schoolStudentsForAdd.length === 0} style={{ flex: 1, padding: 11, border: 0, borderRadius: 8, background: '#7B4F9B', color: '#fff', fontWeight: 700 }}>{addingParent ? 'Saving...' : 'Create & Link Parent'}</button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {editing && (
         <div role="presentation" onMouseDown={e => { if (e.target === e.currentTarget && !saving) setEditing(null); }} style={{ position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(20,15,25,0.48)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
