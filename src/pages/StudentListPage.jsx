@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '../utils/api.js';
 import HelpPanel, { HelpSection, HelpStep, HelpTip } from '../components/HelpPanel.jsx';
 
-function StudentFormModal({ schoolId, student, classes, onClose, onSaved }) {
+function StudentFormModal({ schoolId, student, classes, parents, onClose, onSaved }) {
   const isEdit = !!student;
   const [form, setForm] = useState({
     full_name: student?.full_name || '',
@@ -16,7 +16,9 @@ function StudentFormModal({ schoolId, student, classes, onClose, onSaved }) {
     guardian_name: student?.guardian_name || '',
     guardian_phone: student?.guardian_phone || '',
     guardian_email: student?.guardian_email || '',
-    guardian_relationship: student?.guardian_relationship || '',
+    guardian_relationship: student?.guardian_relationship || 'Parent/Guardian',
+    primary_parent_account_id: student?.parent_account_id ? String(student.parent_account_id) : '',
+    enrollment_status: student?.enrollment_status || 'Active',
     address: student?.address || '',
     religion: student?.religion || '',
     nationality: student?.nationality || '',
@@ -30,6 +32,17 @@ function StudentFormModal({ schoolId, student, classes, onClose, onSaved }) {
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
+
+  function handlePrimaryParentChange(e) {
+    const accountId = e.target.value;
+    const selectedParent = parents.find(parent => String(parent.parent_account_id) === accountId);
+    setForm({
+      ...form,
+      primary_parent_account_id: accountId,
+      guardian_email: selectedParent?.email || ''
+    });
+  }
+
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -113,18 +126,36 @@ function StudentFormModal({ schoolId, student, classes, onClose, onSaved }) {
           <div className="border-t pt-3">
             <h3 className="text-sm font-semibold mb-2" style={{ color: '#555' }}>Guardian / Parent</h3>
             <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Name</label>
-                <input name="guardian_name" value={form.guardian_name} onChange={handleChange} className="input-field" />
-              </div>
-              <div>
-                <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Phone</label>
-                <input name="guardian_phone" value={form.guardian_phone} onChange={handleChange} className="input-field" />
-              </div>
+              {isEdit ? (
+                <div className="col-span-2">
+                  <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Primary Parent Account</label>
+                  <select name="primary_parent_account_id" value={form.primary_parent_account_id} onChange={handlePrimaryParentChange} className="input-field">
+                    <option value="">— Keep current primary parent —</option>
+                    {parents.map(parent => (
+                      <option key={parent.parent_account_id} value={parent.parent_account_id}>
+                        {parent.parent_name || 'Parent'} · {parent.phone || 'No phone'} · Account #{parent.parent_account_id}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-xs mt-1" style={{ color: '#888' }}>Select a registered parent account. Saving links it to this student and makes it the primary parent account.</p>
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Name</label>
+                    <input name="guardian_name" value={form.guardian_name} onChange={handleChange} className="input-field" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Phone</label>
+                    <input name="guardian_phone" value={form.guardian_phone} onChange={handleChange} className="input-field" />
+                  </div>
+                </>
+              )}
               {isEdit && (
                 <div className="col-span-2">
-                  <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Email</label>
+                  <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Primary Parent Email</label>
                   <input name="guardian_email" type="email" value={form.guardian_email} onChange={handleChange} className="input-field" placeholder="parent@example.com" autoComplete="email" />
+                  <p className="text-xs mt-1" style={{ color: '#888' }}>This email is saved to the selected primary parent account. The parent must verify it through OTP before signing in.</p>
                 </div>
               )}
               <div className="col-span-2">
@@ -137,6 +168,18 @@ function StudentFormModal({ schoolId, student, classes, onClose, onSaved }) {
               </div>
             </div>
           </div>
+          {isEdit && (
+            <div className="border-t pt-3">
+              <h3 className="text-sm font-semibold mb-2" style={{ color: '#555' }}>Enrollment Status</h3>
+              <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Student status</label>
+              <select name="enrollment_status" value={form.enrollment_status} onChange={handleChange} className="input-field">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+                {form.enrollment_status === 'Graduated' && <option value="Graduated">Graduated</option>}
+              </select>
+              <p className="text-xs mt-1" style={{ color: '#888' }}>Inactive students are excluded from active Parent Portal learner access. Graduated status is preserved and cannot be changed here.</p>
+            </div>
+          )}
           <div className="border-t pt-3">
             <h3 className="text-sm font-semibold mb-2" style={{ color: '#555' }}>Medical</h3>
             <div className="grid grid-cols-2 gap-3">
@@ -225,6 +268,7 @@ export default function StudentListPage() {
   const navigate = useNavigate();
   const schoolId = sessionStorage.getItem('school_id');
   const [students, setStudents] = useState([]);
+  const [parents, setParents] = useState([]);
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [classFilter, setClassFilter] = useState('');
@@ -239,6 +283,9 @@ export default function StudentListPage() {
     if (!schoolId) return;
     api.get(`/api/fees/classes?school_id=${schoolId}`)
       .then(c => setClasses(c.data.classes || []))
+      .catch(() => {});
+    api.get(`/api/school-head/${encodeURIComponent(schoolId)}/parents`)
+      .then(r => setParents(r.data.parents || []))
       .catch(() => {});
     loadStudents();
   }, [schoolId]);
@@ -360,7 +407,7 @@ export default function StudentListPage() {
         )}
       </div>
 
-      {showForm && <StudentFormModal schoolId={schoolId} student={editStudent} classes={classes} onClose={() => { setShowForm(false); setEditStudent(null); }} onSaved={() => loadStudents()} />}
+      {showForm && <StudentFormModal schoolId={schoolId} student={editStudent} classes={classes} parents={parents} onClose={() => { setShowForm(false); setEditStudent(null); }} onSaved={() => loadStudents()} />}
       {showCsv && <CsvImportModal schoolId={schoolId} classes={classes} onClose={() => setShowCsv(false)} onAdded={() => loadStudents()} />}
 
       <HelpPanel open={showHelp} onClose={() => setShowHelp(false)} title="Students — Help">
