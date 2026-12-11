@@ -194,6 +194,22 @@ export default function ParentContactsPage() {
     } finally { setRelationshipBusy(false); }
   }
 
+  async function activateRelationship(student) {
+    if (!managing || !window.confirm(`Restore ${student.student_name} as a linked learner for this parent? Parent Portal access will be restored subject to the student's enrollment status.`)) return;
+    setRelationshipBusy(true);
+    setRelationshipError('');
+    try {
+      await api.post(`/api/school-head/${encodeURIComponent(schoolId)}/parents/${managing.parent_account_id}/students`,
+        { student_id: student.student_id, relationship_type: student.relationship_type || 'Parent/Guardian',
+          is_primary: false, can_view_results: Boolean(Number(student.can_view_results)),
+          can_view_fees: Boolean(Number(student.can_view_fees)) });
+      await openStudentManager(managing);
+      await loadParents();
+    } catch (err) {
+      setRelationshipError(err.response?.data?.error || 'Unable to reactivate this relationship.');
+    } finally { setRelationshipBusy(false); }
+  }
+
   const activeStudentIds = new Set(relationshipRows.filter(r => r.status === 'active').map(r => String(r.student_id)));
   const availableStudents = schoolStudents.filter(student =>
     !activeStudentIds.has(String(student.student_id)) &&
@@ -319,7 +335,9 @@ export default function ParentContactsPage() {
                     <div style={{ minWidth: 0 }}><div style={{ color: '#302A35', fontWeight: 650, fontSize: 13 }}>{student.student_name}</div>
                       <div style={{ color: '#777', fontSize: 11, marginTop: 3 }}>{student.student_id} · {student.class_name || 'No class'} · {student.relationship_type || 'Parent/Guardian'}{Number(student.is_primary) ? ' · Primary contact' : ''}</div>
                       <div style={{ color: student.status === 'active' ? '#2E7D32' : '#A15C00', fontSize: 11, marginTop: 3 }}>{student.status === 'active' ? 'Active link' : 'Inactive link'} · Results: {Number(student.can_view_results) ? 'Yes' : 'No'} · Fees: {Number(student.can_view_fees) ? 'Yes' : 'No'}</div></div>
-                    {student.status === 'active' && <button type="button" disabled={relationshipBusy} onClick={() => deactivateRelationship(student)} style={{ flexShrink: 0, border: '1px solid #E5CACA', borderRadius: 7, padding: '7px 9px', background: '#FFF8F8', color: '#B3261E', fontSize: 11, cursor: 'pointer' }}>Deactivate</button>}
+                    {student.status === 'active'
+                      ? <button type="button" disabled={relationshipBusy} onClick={() => deactivateRelationship(student)} style={{ flexShrink: 0, border: '1px solid #E5CACA', borderRadius: 7, padding: '7px 9px', background: '#FFF8F8', color: '#B3261E', fontSize: 11, cursor: 'pointer' }}>Deactivate</button>
+                      : <button type="button" disabled={relationshipBusy} onClick={() => activateRelationship(student)} style={{ flexShrink: 0, border: '1px solid #B9DCC1', borderRadius: 7, padding: '7px 9px', background: '#F2FBF4', color: '#256D32', fontSize: 11, cursor: 'pointer' }}>Reactivate</button>}
                   </div>)}
                 </div>
               )}
