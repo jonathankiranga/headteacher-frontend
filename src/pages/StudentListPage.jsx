@@ -429,9 +429,11 @@ export default function StudentListPage() {
           <HelpStep n={4}>Medical notes and special needs are private and only visible to school staff.</HelpStep>
         </HelpSection>
         <HelpSection icon="📥" title="Bulk import via CSV">
-          For large cohorts, tap <strong>Import CSV</strong> and upload a spreadsheet. The
-          minimum required columns are <code>student_id</code> and <code>full_name</code>. You can
-          also include <code>parent_phone</code> and <code>parent_name</code> to link parents in one step.
+          For large cohorts, tap <strong>Import CSV</strong> and upload a spreadsheet using
+          <code>full_name,nemis_number,parent_name,parent_national_id,parent_phone,parent_email</code>.
+          Leave parent fields blank when not linking a parent. When parent details are supplied,
+          parent name and National ID are required; phone and email are optional. The parent email
+          is saved as the contact used to receive the login OTP.
         </HelpSection>
         <HelpSection icon="🎓" title="Promoting students">
           Tick the checkboxes next to students you want to move to the next grade, then
