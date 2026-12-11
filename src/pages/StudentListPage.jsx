@@ -50,7 +50,9 @@ function StudentFormModal({ schoolId, student, classes, parents, onClose, onSave
     setError('');
     try {
       if (student) {
-        await api.put(`/api/school-head/${schoolId}/students/${student.student_id}`, form);
+        const update = { ...form };
+        if (student.enrollment_status === 'Graduated') delete update.enrollment_status;
+        await api.put(`/api/school-head/${schoolId}/students/${student.student_id}`, update);
       } else {
         await api.post(`/api/school-head/${schoolId}/students`, {
           ...form,
@@ -172,12 +174,15 @@ function StudentFormModal({ schoolId, student, classes, parents, onClose, onSave
             <div className="border-t pt-3">
               <h3 className="text-sm font-semibold mb-2" style={{ color: '#555' }}>Enrollment Status</h3>
               <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Student status</label>
-              <select name="enrollment_status" value={form.enrollment_status} onChange={handleChange} className="input-field">
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-                {form.enrollment_status === 'Graduated' && <option value="Graduated">Graduated</option>}
-              </select>
-              <p className="text-xs mt-1" style={{ color: '#888' }}>Inactive students are excluded from active Parent Portal learner access. Graduated status is preserved and cannot be changed here.</p>
+              {student.enrollment_status === 'Graduated' ? (
+                <div className="input-field" style={{ backgroundColor: '#F5F5F5', color: '#777' }}>Graduated (read-only)</div>
+              ) : (
+                <select name="enrollment_status" value={form.enrollment_status} onChange={handleChange} className="input-field">
+                  <option value="Active">Active</option>
+                  <option value="Inactive">Inactive</option>
+                </select>
+              )}
+              <p className="text-xs mt-1" style={{ color: '#888' }}>Inactive students are excluded from active Parent Portal learner access. Graduated records remain read-only here.</p>
             </div>
           )}
           <div className="border-t pt-3">
