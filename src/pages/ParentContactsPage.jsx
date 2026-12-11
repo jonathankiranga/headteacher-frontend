@@ -27,7 +27,7 @@ export default function ParentContactsPage() {
   const [relationshipBusy, setRelationshipBusy] = useState(false);
   const [relationshipError, setRelationshipError] = useState('');
   const [showAddParent, setShowAddParent] = useState(false);
-  const [schoolStudents, setSchoolStudentsForAdd] = useState([]);
+  const [schoolStudentsForAdd, setSchoolStudentsForAdd] = useState([]);
   const [newParent, setNewParent] = useState({ full_name: '', phone: '', email: '', student_id: '', relationship_type: 'Parent/Guardian' });
   const [addingParent, setAddingParent] = useState(false);
   const [addParentError, setAddParentError] = useState('');
