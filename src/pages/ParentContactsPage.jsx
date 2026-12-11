@@ -253,9 +253,6 @@ export default function ParentContactsPage() {
                     <div style={{ color: '#302A35', fontWeight: 700, fontSize: 14 }}>{parent.parent_name || 'Parent'}</div>
                     <div style={{ color: '#777', fontSize: 12, marginTop: 4 }}>{parent.phone || 'No phone recorded'}</div>
                     <div style={{ color: '#51485B', fontSize: 13, marginTop: 7, overflowWrap: 'anywhere' }}>{parent.email || 'No email address recorded'}</div>
-                    <div style={{ marginTop: 6, fontSize: 11, color: parent.email_verified_at ? '#2E7D32' : '#A15C00' }}>
-                      {parent.email ? (parent.email_verified_at ? 'Email verified' : 'Email not verified') : 'Email not provided'}
-                    </div>
                   </div>
                   <div style={{ textAlign: 'right', flexShrink: 0, fontSize: 11, color: '#777' }}>{Number(parent.student_count || 0)} active · {Number(parent.inactive_student_count || 0)} inactive</div>
                 </div>
@@ -293,7 +290,7 @@ export default function ParentContactsPage() {
             <select value={newParent.relationship_type} onChange={e => setNewParent({ ...newParent, relationship_type: e.target.value })} style={{ width: '100%', padding: 11, border: '1px solid #D9D2DF', borderRadius: 8, background: '#fff', boxSizing: 'border-box', marginBottom: 12 }}>
               {['Parent/Guardian', 'Mother', 'Father', 'Guardian', 'Grandparent', 'Other'].map(value => <option key={value} value={value}>{value}</option>)}
             </select>
-            <p style={{ fontSize: 11, color: '#777', lineHeight: 1.5, margin: '0 0 14px' }}>The new or matched parent will be linked as the primary contact for this student. Any previous primary designation for this student will be cleared. The parent must verify an entered email through OTP before using it to sign in.</p>
+            <p style={{ fontSize: 11, color: '#777', lineHeight: 1.5, margin: '0 0 14px' }}>The new or matched parent will be linked as the primary contact for this student. Any previous primary designation for this student will be cleared.</p>
             {addParentError && <p role="alert" style={{ color: '#B3261E', fontSize: 12, margin: '0 0 12px' }}>{addParentError}</p>}
             <div style={{ display: 'flex', gap: 9 }}>
               <button type="button" disabled={addingParent} onClick={() => setShowAddParent(false)} style={{ flex: 1, padding: 11, border: 0, borderRadius: 8, background: '#F2F0F3', color: '#666' }}>Cancel</button>
@@ -310,7 +307,7 @@ export default function ParentContactsPage() {
             <p style={{ fontSize: 12, color: '#777', margin: '0 0 15px' }}>{editing.parent_name} · {editing.phone || 'No phone recorded'}</p>
             <label htmlFor="parent-email" style={{ display: 'block', fontSize: 12, color: '#555', fontWeight: 650, marginBottom: 6 }}>Email address</label>
             <input id="parent-email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="parent@example.com" autoComplete="email" style={{ width: '100%', padding: 11, border: '1px solid #D9D2DF', borderRadius: 8, boxSizing: 'border-box', fontSize: 14 }} />
-            <p style={{ fontSize: 11, lineHeight: 1.5, color: '#888', margin: '9px 0 16px' }}>Entering an email does not verify it. The parent must complete OTP verification before using that email to sign in. Leave the field empty to remove the email.</p>
+            <p style={{ fontSize: 11, lineHeight: 1.5, color: '#888', margin: '9px 0 16px' }}>Email is an optional contact address used to receive the parent’s login OTP. Leave the field empty to remove the email.</p>
             {formError && <p role="alert" style={{ fontSize: 12, color: '#B71C1C', margin: '0 0 12px' }}>{formError}</p>}
             <div style={{ display: 'flex', gap: 9 }}>
               <button type="button" disabled={saving} onClick={() => setEditing(null)} style={{ flex: 1, padding: 11, border: 0, borderRadius: 8, background: '#F2F0F3', color: '#666', cursor: 'pointer' }}>Cancel</button>
