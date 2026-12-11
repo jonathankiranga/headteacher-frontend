@@ -281,9 +281,9 @@ export default function SchoolHeadDashboard() {
       .catch(() => {});
   }, [schoolId]);
 
-  useEffect(() => {
-    if (!teacherId || !['head', 'school_admin'].includes(role)) navigate('/teacher/login', { replace: true });
-  }, [teacherId, role, navigate]);
+  // The API is the authority for access: it validates the verified OTP session,
+  // selected school membership and school scope before returning teacher records.
+  // Do not redirect based on client-side teacher_id/role cache values.
 
   async function loadTeachers() {
     if (!schoolId) return;
