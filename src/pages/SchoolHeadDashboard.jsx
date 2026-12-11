@@ -281,9 +281,11 @@ export default function SchoolHeadDashboard() {
       .catch(() => {});
   }, [schoolId]);
 
-  // The API is the authority for access: it validates the verified OTP session,
-  // selected school membership and school scope before returning teacher records.
-  // Do not redirect based on client-side teacher_id/role cache values.
+  // Only an authenticated headteacher may use the Headteacher Portal.
+  // The backend independently enforces the active school membership and role.
+  useEffect(() => {
+    if (!teacherId || role !== 'head') navigate('/teacher/login', { replace: true });
+  }, [teacherId, role, navigate]);
 
   async function loadTeachers() {
     if (!schoolId) return;
