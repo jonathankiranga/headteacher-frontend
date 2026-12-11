@@ -255,7 +255,7 @@ function CsvImportModal({ schoolId, classes, onClose, onAdded }) {
         </div>
         <div className="mb-3">
           <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>CSV File</label>
-          <p className="text-xs mb-1" style={{ color: '#888' }}>Columns: <code>full_name,nemis_number,parent_name,parent_national_id,parent_phone</code>. Student IDs are generated automatically. NEMIS number and parent details are optional; when parent details are supplied, parent name and National ID are required. Phone is optional.</p>
+          <p className="text-xs mb-1" style={{ color: '#888' }}>Columns: <code>full_name,nemis_number,parent_name,parent_national_id,parent_phone,parent_email</code>. Student IDs are generated automatically. NEMIS number and parent details are optional; when parent details are supplied, parent name and National ID are required. Phone and email are optional. The email is saved as the parent’s OTP login contact.</p>
           <input type="file" accept=".csv" onChange={handleFile} className="input-field" style={{ padding: '8px 12px', fontSize: 13 }} />
           {fileName && <p className="text-xs mt-1" style={{ color: '#2E7D32' }}>Selected: {fileName}</p>}
         </div>
