@@ -157,7 +157,7 @@ function StudentFormModal({ schoolId, student, classes, parents, onClose, onSave
                 <div className="col-span-2">
                   <label className="block text-xs font-medium mb-1" style={{ color: '#555' }}>Primary Parent Email</label>
                   <input name="guardian_email" type="email" value={form.guardian_email} onChange={handleChange} className="input-field" placeholder="parent@example.com" autoComplete="email" />
-                  <p className="text-xs mt-1" style={{ color: '#888' }}>This email is saved to the selected primary parent account. The parent must verify it through OTP before signing in.</p>
+                  <p className="text-xs mt-1" style={{ color: '#888' }}>This email is saved to the selected primary parent account and can be used to receive the parent’s login OTP.</p>
                 </div>
               )}
               <div className="col-span-2">
