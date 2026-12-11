@@ -282,7 +282,7 @@ export default function SchoolHeadDashboard() {
   }, [schoolId]);
 
   useEffect(() => {
-    if (!teacherId || role !== 'head') navigate('/teacher/login', { replace: true });
+    if (!teacherId || !['head', 'school_admin'].includes(role)) navigate('/teacher/login', { replace: true });
   }, [teacherId, role, navigate]);
 
   async function loadTeachers() {
