@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api, { fetchStudents, getClasses } from '../utils/api.js';
-import { getLearningAreas, getExamSessions, getLearningAreasWithSubAreas, getExamSessionResults, saveExamResults } from '../utils/api.js';
+import api, { getClasses } from '../utils/api.js';
+import { getLearningAreas, getExamSessions, getLearningAreasWithSubAreas, getExamSessionStudents, getExamSessionResults, saveExamResults } from '../utils/api.js';
 import { saveExamResultsOffline, getUnsyncedExamResults, markExamResultsSynced } from '../utils/indexedDB.js';
 import HelpPanel, { HelpSection, HelpStep, HelpTip } from '../components/HelpPanel.jsx';
 
@@ -98,10 +98,6 @@ export default function ExamsPage() {
         setClasses((d.classes || []).map(c => ({ value: c.class_id, label: c.class_name })));
       }).catch(() => {});
     }
-    // Load students for the class (still uses fetchStudents)
-    fetchStudents(teacherId).then(data => {
-      setStudents(data.students || []);
-    }).catch(() => {});
   }, [teacherId, schoolId, navigate]);
 
   // Load sessions when class/term/year changes
@@ -129,6 +125,21 @@ export default function ExamsPage() {
       console.error('[DEBUG ExamsPage] Error:', err);
     });
   }, [schoolId, classId, term]);
+
+  // Load the exact roster belonging to the selected CAT session.
+  useEffect(() => {
+    if (!sessionId) { setStudents([]); return; }
+    let cancelled = false;
+    getExamSessionStudents(sessionId)
+      .then(data => { if (!cancelled) setStudents(data.students || []); })
+      .catch(err => {
+        if (!cancelled) {
+          setStudents([]);
+          setMsg(err?.response?.data?.error || 'Could not load students for this CAT session.');
+        }
+      });
+    return () => { cancelled = true; };
+  }, [sessionId]);
 
   // Load existing results when session changes
   useEffect(() => {
@@ -303,6 +314,28 @@ export default function ExamsPage() {
             {role === 'head'
               ? 'No CAT sessions for this class. Create one in Manage CAT Sessions.'
               : 'No CAT sessions available. Ask your headteacher to create one.'}
+          </div>
+        )}
+
+        {sessionId && classId && areas.length === 0 && (
+          <div className="card p-4">
+            <h3 className="font-bold text-sm mb-2">Students in this CAT session ({filteredStudents.length})</h3>
+            {filteredStudents.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead><tr><th className="text-left py-2 px-2">#</th><th className="text-left py-2 px-2">Student</th></tr></thead>
+                  <tbody>
+                    {filteredStudents.map((student, index) => (
+                      <tr key={student.student_id} className="border-t">
+                        <td className="py-2 px-2">{index + 1}</td>
+                        <td className="py-2 px-2">{student.full_name}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : <p className="text-sm" style={{ color: '#888' }}>No students are registered in this class.</p>}
+            <p className="text-xs mt-2" style={{ color: '#888' }}>No learning-area sub-strands are configured for this class and term, so score-entry columns cannot be displayed yet.</p>
           </div>
         )}
 
