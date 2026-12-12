@@ -343,6 +343,11 @@ export async function deleteSubStrand(id, teacherId) {
   return data;
 }
 
+export async function getExamSessionStudents(sessionId) {
+  const { data } = await api.get(`/api/exam-sessions/${sessionId}/students`);
+  return data;
+}
+
 export async function getExamSessionResults(sessionId) {
   const { data } = await api.get(`/api/exam-sessions/${sessionId}/results`);
   return data;
