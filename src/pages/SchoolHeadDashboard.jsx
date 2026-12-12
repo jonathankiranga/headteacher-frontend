@@ -256,6 +256,10 @@ export default function SchoolHeadDashboard() {
   const schoolId = sessionStorage.getItem('school_id');
   const role = sessionStorage.getItem('role');
   const [teachers, setTeachers] = useState([]);
+  const [teacherPage, setTeacherPage] = useState(1);
+  const teacherPageSize = 10;
+  const teacherPageCount = Math.max(1, Math.ceil(teachers.length / teacherPageSize));
+  const pagedTeachers = teachers.slice((teacherPage - 1) * teacherPageSize, teacherPage * teacherPageSize);
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [showCsv, setShowCsv] = useState(false);
@@ -293,6 +297,7 @@ export default function SchoolHeadDashboard() {
     try {
       const data = await fetchTeachers(schoolId);
       setTeachers(data.teachers || []);
+      setTeacherPage(1);
     } catch (e) { /* ignore */ }
     setLoading(false);
   }
@@ -367,7 +372,7 @@ export default function SchoolHeadDashboard() {
       <div style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 0 }} />
       <div style={{ position: 'relative', zIndex: 1 }}>
         <div className="sticky top-0 z-50 flex items-center justify-between px-4 py-3" style={{ backgroundColor: 'rgba(255,255,255,0.95)', backdropFilter: 'blur(8px)' }}>
-          <div className="max-w-3xl mx-auto w-full flex items-center justify-between">
+          <div className="w-full max-w-screen-2xl mx-auto flex items-center justify-between gap-4">
             <div>
               <h1 className="text-base font-bold" style={{ color: '#333' }}>Teachers</h1>
               <p className="text-xs" style={{ color: '#888' }}>{teachers.length} records</p>
@@ -387,14 +392,14 @@ export default function SchoolHeadDashboard() {
         </div>
 
           {premiumWarning && (
-            <div className="max-w-3xl mx-auto px-4 pt-4">
+            <div className="w-full max-w-screen-2xl mx-auto px-4 pt-4">
               <div className="p-3 rounded-lg text-sm" style={{ backgroundColor: '#FFEBEE', border: '1px solid #EF9A9A', color: '#C62828' }}>
                 <strong>⚠️ Premium Payment Due:</strong> {premiumWarning}
               </div>
             </div>
           )}
 
-          <div className="max-w-3xl mx-auto px-4 py-5">
+          <div className="w-full max-w-screen-2xl mx-auto px-4 py-5">
           {loading ? (
             <div className="flex items-center justify-center py-16">
               <div className="w-6 h-6 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: '#fff', borderTopColor: 'transparent' }} />
@@ -404,18 +409,20 @@ export default function SchoolHeadDashboard() {
               <p className="text-sm" style={{ color: '#888' }}>No teachers yet.</p>
             </div>
           ) : (
-            <div className="bg-white rounded-card overflow-hidden border border-gray-200">
-              <table className="w-full">
+            <div className="bg-white rounded-card border border-gray-200 overflow-hidden">
+              <div className="overflow-x-auto">
+              <table className="w-full" style={{ minWidth: 1120, tableLayout: 'auto' }}>
                 <thead>
                   <tr style={{ backgroundColor: '#FAFAFA' }}>
                     <th className="text-left px-4 py-3 text-xs font-semibold uppercase" style={{ color: '#888', borderBottom: '1px solid #E0E0E0' }}>Name</th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold uppercase hidden sm:table-cell" style={{ color: '#888', borderBottom: '1px solid #E0E0E0' }}>Phone</th>
-                    <th className="text-left px-4 py-3 text-xs font-semibold uppercase hidden sm:table-cell" style={{ color: '#888', borderBottom: '1px solid #E0E0E0' }}>Role</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold uppercase" style={{ color: '#888', borderBottom: '1px solid #E0E0E0' }}>Phone</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold uppercase" style={{ color: '#888', borderBottom: '1px solid #E0E0E0' }}>Email</th>
+                    <th className="text-left px-4 py-3 text-xs font-semibold uppercase" style={{ color: '#888', borderBottom: '1px solid #E0E0E0' }}>Role</th>
                     <th className="text-right px-4 py-3 text-xs font-semibold uppercase" style={{ color: '#888', borderBottom: '1px solid #E0E0E0' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {teachers.map((t, i) => (
+                  {pagedTeachers.map((t, i) => (
                     <tr key={t.teacher_id} style={{ borderBottom: i < teachers.length - 1 ? '1px solid #F0F0F0' : 'none' }}
                       onMouseEnter={e => e.currentTarget.style.backgroundColor = '#FAFAFA'}
                       onMouseLeave={e => e.currentTarget.style.backgroundColor = ''}>
@@ -430,12 +437,13 @@ export default function SchoolHeadDashboard() {
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 text-sm hidden sm:table-cell" style={{ color: '#666' }}>{t.phone}</td>
-                      <td className="px-4 py-3.5 hidden sm:table-cell">
+                      <td className="px-4 py-3.5 text-sm whitespace-nowrap" style={{ color: '#666' }}>{t.phone || '—'}</td>
+                      <td className="px-4 py-3.5 text-sm" style={{ color: '#666', minWidth: 210, overflowWrap: 'anywhere' }}>{t.email || '—'}</td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
                         {t.role === 'head' ? <span className="badge-premium">Head</span> : t.role === 'bursar' ? <span className="badge-premium">Bursar</span> : <span className="text-sm" style={{ color: '#888' }}>Teacher</span>}
                       </td>
                       <td className="px-4 py-3.5 text-right">
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end gap-2 flex-nowrap whitespace-nowrap">
                           <button onClick={() => { sessionStorage.setItem('teacher_id', t.teacher_id); navigate('/exams'); }}
                             className="text-xs px-3 py-1.5 rounded-lg font-medium" style={{ backgroundColor: 'rgba(123,79,155,0.08)', color: '#7B4F9B' }}>Exams</button>
                           <button onClick={() => { setAssignTeacher(t); setShowAssign(true); }}
@@ -466,6 +474,19 @@ export default function SchoolHeadDashboard() {
                   ))}
                 </tbody>
               </table>
+              </div>
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t" style={{ borderColor: '#E5E7EB' }}>
+                <p className="text-xs" style={{ color: '#666' }}>
+                  Showing {teachers.length === 0 ? 0 : (teacherPage - 1) * teacherPageSize + 1}–{Math.min(teacherPage * teacherPageSize, teachers.length)} of {teachers.length} staff records
+                </p>
+                <div className="flex items-center gap-2">
+                  <button type="button" onClick={() => setTeacherPage(page => Math.max(1, page - 1))} disabled={teacherPage <= 1}
+                    className="text-xs px-3 py-2 rounded-lg border disabled:opacity-40" style={{ borderColor: '#D1D5DB', color: '#444' }}>Previous</button>
+                  <span className="text-xs whitespace-nowrap" style={{ color: '#555' }}>Page {teacherPage} of {teacherPageCount}</span>
+                  <button type="button" onClick={() => setTeacherPage(page => Math.min(teacherPageCount, page + 1))} disabled={teacherPage >= teacherPageCount}
+                    className="text-xs px-3 py-2 rounded-lg border disabled:opacity-40" style={{ borderColor: '#D1D5DB', color: '#444' }}>Next</button>
+                </div>
+              </div>
             </div>
           )}
         </div>
