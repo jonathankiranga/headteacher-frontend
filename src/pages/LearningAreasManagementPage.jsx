@@ -8,6 +8,8 @@ export default function LearningAreasManagementPage() {
   const schoolId = sessionStorage.getItem('school_id');
   const teacherId = sessionStorage.getItem('teacher_id');
   const [areas, setAreas] = useState([]);
+  const [selectedLevel, setSelectedLevel] = useState('ALL');
+  const levels = ['PP1','PP2','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7','Grade 8','Grade 9'];
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -21,7 +23,6 @@ export default function LearningAreasManagementPage() {
     if (!schoolId) return;
     setLoading(true);
     try {
-      const levels = ['PP1','PP2','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7','Grade 8','Grade 9'];
       const results = await Promise.all(levels.map(level => getLearningAreas(schoolId, level)));
       const combined = results.flatMap((data, index) => (data.areas || []).map(area => ({ ...area, level_name: area.level_name || levels[index] })));
       const unique = new Map(combined.map(area => [String(area.area_id), area]));
@@ -33,6 +34,10 @@ export default function LearningAreasManagementPage() {
   }
 
   useEffect(() => { loadAreas(); }, [schoolId]);
+
+  const visibleAreas = selectedLevel === 'ALL'
+    ? areas
+    : areas.filter(area => (area.level_name || '').toLowerCase() === selectedLevel.toLowerCase());
 
   function resetForm() {
     setEditing(null);
@@ -109,25 +114,45 @@ export default function LearningAreasManagementPage() {
         </form>
 
         <div className="card p-5">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold text-sm" style={{ color: '#333' }}>School learning areas</h2>
-            <span className="text-xs" style={{ color: '#888' }}>{areas.length} listed</span>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
+            <div>
+              <h2 className="font-semibold text-sm" style={{ color: '#333' }}>School learning areas</h2>
+              <p className="text-xs mt-1" style={{ color: '#888' }}>Filter the table by grade to avoid mixing learning areas from different grades.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <label htmlFor="learning-area-grade-filter" className="text-xs font-medium" style={{ color: '#555' }}>Grade</label>
+              <select id="learning-area-grade-filter" value={selectedLevel} onChange={e => setSelectedLevel(e.target.value)} className="input-field text-sm" style={{ minWidth: 150 }}>
+                <option value="ALL">All Grades</option>
+                {levels.map(level => <option key={level} value={level}>{level}</option>)}
+              </select>
+            </div>
           </div>
           {loading ? <p className="text-sm" style={{ color: '#888' }}>Loading…</p> :
-            areas.length === 0 ? <p className="text-sm" style={{ color: '#888' }}>No learning areas found.</p> :
-            <div className="divide-y">
-              {areas.map(area => (
-                <div key={area.area_id} className="py-3 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-medium" style={{ color: '#333' }}>{area.area_name}</p>
-                    <p className="text-xs" style={{ color: '#888' }}>{area.level_name || 'All / not specified'}</p>
-                  </div>
-                  <div className="flex gap-2 shrink-0">
-                    <button onClick={() => { setEditing(area); setAreaName(area.area_name); setLevelName(area.level_name || ''); setError(''); setNotice(''); }} className="text-xs px-3 py-1.5 rounded-lg" style={{ backgroundColor: 'rgba(123,79,155,0.08)', color: '#7B4F9B' }}>Edit</button>
-                    <button onClick={() => removeArea(area)} className="text-xs px-3 py-1.5 rounded-lg" style={{ backgroundColor: '#FFEBEE', color: '#C62828' }}>Delete</button>
-                  </div>
-                </div>
-              ))}
+            visibleAreas.length === 0 ? <p className="text-sm" style={{ color: '#888' }}>No learning areas found for {selectedLevel === 'ALL' ? 'this school' : selectedLevel}.</p> :
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead>
+                  <tr style={{ backgroundColor: '#FAFAFA', borderBottom: '1px solid #E0E0E0' }}>
+                    <th className="px-3 py-2 text-xs font-semibold" style={{ color: '#777' }}>Learning Area</th>
+                    <th className="px-3 py-2 text-xs font-semibold" style={{ color: '#777' }}>Grade</th>
+                    <th className="px-3 py-2 text-xs font-semibold text-right" style={{ color: '#777' }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleAreas.map((area, index) => (
+                    <tr key={area.area_id} style={{ borderBottom: index < visibleAreas.length - 1 ? '1px solid #F0F0F0' : 'none' }}>
+                      <td className="px-3 py-3 text-sm font-medium" style={{ color: '#333' }}>{area.area_name}</td>
+                      <td className="px-3 py-3 text-xs" style={{ color: '#888' }}>{area.level_name || 'All / not specified'}</td>
+                      <td className="px-3 py-3">
+                        <div className="flex justify-end gap-2">
+                          <button onClick={() => { setEditing(area); setAreaName(area.area_name); setLevelName(area.level_name || ''); setError(''); setNotice(''); }} className="text-xs px-3 py-1.5 rounded-lg" style={{ backgroundColor: 'rgba(123,79,155,0.08)', color: '#7B4F9B' }}>Edit</button>
+                          <button onClick={() => removeArea(area)} className="text-xs px-3 py-1.5 rounded-lg" style={{ backgroundColor: '#FFEBEE', color: '#C62828' }}>Delete</button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>}
         </div>
       </div>
