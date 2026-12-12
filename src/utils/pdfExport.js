@@ -309,20 +309,24 @@ export async function downloadAcademicPdf(report, childName, phone, term) {
   y += 14;
 
   // ── Signatures ──
-  if (y + 36 > pageH - M) { doc.addPage(); y = M; }
+  if (y + 42 > pageH - M) { doc.addPage(); y = M; }
   const halfW = W / 2 - 4;
   const sigBoxH = 28;
   // Class teacher box
   doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(60, 60, 60);
   doc.text('Class Teacher', M, y + 4);
   doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5);
-  const teacherName = settings.teacher_name || '';
+  const classTeacher = report?.class_teacher || {};
+  const teacherName = classTeacher.name || '';
   doc.text(`Name: ${teacherName}`, M, y + 10);
   doc.line(M + 12, y + 10, M + halfW, y + 10);
   doc.text('Signature:', M, y + 17);
-  doc.line(M + 16, y + 17, M + halfW, y + 17);
-  doc.text('Date:', M, y + 24);
-  doc.line(M + 10, y + 24, M + halfW, y + 24);
+  if (classTeacher.signature_data_url) {
+    try { doc.addImage(classTeacher.signature_data_url, 'PNG', M + 17, y + 11, 27, 10); } catch (_) { /* retain signature line if image cannot be embedded */ }
+  }
+  doc.line(M + 16, y + 22, M + halfW, y + 22);
+  doc.text('Date:', M, y + 29);
+  doc.line(M + 10, y + 29, M + halfW, y + 29);
 
   // HT / Principal box
   const htX = M + halfW + 8;
