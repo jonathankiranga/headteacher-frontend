@@ -416,8 +416,13 @@ export default function ReportCardPage() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24, fontSize: 11, marginBottom: 16 }}>
                 <div>
                   <div style={{ fontWeight: 600, color: '#555', marginBottom: 8 }}>Class Teacher</div>
-                  <div style={{ marginBottom: 6 }}>Name: <span style={{ display: 'inline-block', borderBottom: '1px solid #999', minWidth: 120 }}>{settings.teacher_name || ''}</span></div>
-                  <div style={{ marginBottom: 6 }}>Signature: <span style={{ display: 'inline-block', borderBottom: '1px solid #999', minWidth: 100 }}>&nbsp;</span></div>
+                  <div style={{ marginBottom: 6 }}>Name: <span style={{ display: 'inline-block', borderBottom: '1px solid #999', minWidth: 120 }}>{report.class_teacher?.name || ''}</span></div>
+                  <div style={{ minHeight: 30, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <span>Signature:</span>
+                    {report.class_teacher?.signature_data_url
+                      ? <img src={report.class_teacher.signature_data_url} alt="Class teacher signature" style={{ maxWidth: 130, maxHeight: 34, objectFit: 'contain' }} />
+                      : <span style={{ display: 'inline-block', borderBottom: '1px solid #999', minWidth: 100 }}>&nbsp;</span>}
+                  </div>
                   <div>Date: <span style={{ display: 'inline-block', borderBottom: '1px solid #999', minWidth: 100 }}>&nbsp;</span></div>
                 </div>
                 <div>
