@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getLearningAreas, createLearningArea, updateLearningArea, deleteLearningArea } from '../utils/api.js';
+import { getLearningAreas, createLearningArea, updateLearningArea, deleteLearningArea, seedSchoolCurriculum } from '../utils/api.js';
 import HelpPanel, { HelpSection, HelpStep, HelpTip } from '../components/HelpPanel.jsx';
 
 export default function LearningAreasManagementPage() {
@@ -12,12 +12,37 @@ export default function LearningAreasManagementPage() {
   const levels = ['PP1','PP2','Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7','Grade 8','Grade 9'];
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [seeding, setSeeding] = useState(false);
   const [editing, setEditing] = useState(null);
   const [areaName, setAreaName] = useState('');
   const [levelName, setLevelName] = useState('');
   const [showHelp, setShowHelp] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+
+  async function seedCurriculum() {
+    if (selectedLevel === 'ALL') {
+      setError('Select a specific grade before importing curriculum data.');
+      return;
+    }
+    if (!window.confirm(`Import the existing CBC seed definitions for ${selectedLevel} into this school? Existing learning areas, strands and sub-strands will be kept; matching records will be skipped.`)) return;
+    setSeeding(true);
+    setError('');
+    setNotice('');
+    try {
+      const result = await seedSchoolCurriculum(selectedLevel);
+      setNotice(
+        `${selectedLevel}: ${result.areas_added} learning areas, ${result.strands_added} strands and ${result.sub_strands_added} sub-strands added. ` +
+        `${result.areas_skipped} existing learning areas and ${result.existing_records_skipped} existing strand/sub-strand records skipped.` +
+        (result.areas_without_catalog ? ` ${result.areas_without_catalog} learning area(s) have no strand catalogue in the seed data.` : '')
+      );
+      await loadAreas();
+    } catch (err) {
+      setError(err.response?.data?.error || 'Could not import the curriculum for this grade.');
+    } finally {
+      setSeeding(false);
+    }
+  }
 
   async function loadAreas() {
     if (!schoolId) return;
@@ -119,12 +144,15 @@ export default function LearningAreasManagementPage() {
               <h2 className="font-semibold text-sm" style={{ color: '#333' }}>School learning areas</h2>
               <p className="text-xs mt-1" style={{ color: '#888' }}>Filter the table by grade to avoid mixing learning areas from different grades.</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <label htmlFor="learning-area-grade-filter" className="text-xs font-medium" style={{ color: '#555' }}>Grade</label>
               <select id="learning-area-grade-filter" value={selectedLevel} onChange={e => setSelectedLevel(e.target.value)} className="input-field text-sm" style={{ minWidth: 150 }}>
                 <option value="ALL">All Grades</option>
                 {levels.map(level => <option key={level} value={level}>{level}</option>)}
               </select>
+              <button type="button" onClick={seedCurriculum} disabled={seeding || selectedLevel === 'ALL'} className="btn-secondary text-sm">
+                {seeding ? 'Importing…' : 'Import CBC Curriculum'}
+              </button>
             </div>
           </div>
           {loading ? <p className="text-sm" style={{ color: '#888' }}>Loading…</p> :
