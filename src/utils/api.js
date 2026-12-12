@@ -124,6 +124,11 @@ export async function getRandomAd() {
 }
 
 // CBC Assessments
+export async function seedSchoolCurriculum(levelName) {
+  const { data } = await api.post('/api/assessments/seed-curriculum', { level_name: levelName });
+  return data;
+}
+
 export async function getLearningAreas(schoolId, level) {
   console.log('[DEBUG API] getLearningAreas params:', { school_id: schoolId, level });
   const { data } = await api.get('/api/assessments/areas', { params: { school_id: schoolId, level } });
