@@ -8,6 +8,10 @@ export default function ParentContactsPage() {
   const [parents, setParents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
+  const [selectedParentIds, setSelectedParentIds] = useState([]);
+  const [bulkSending, setBulkSending] = useState(false);
+  const [page, setPage] = useState(1);
+  const pageSize = 25;
   const [editing, setEditing] = useState(null);
   const [email, setEmail] = useState('');
   const [saving, setSaving] = useState(false);
@@ -89,6 +93,73 @@ export default function ParentContactsPage() {
       [p.parent_name, p.phone, p.email, p.student_names].some(v => String(v || '').toLowerCase().includes(q))
     );
   }, [parents, search]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const pageParents = filtered.slice((page - 1) * pageSize, page * pageSize);
+  const selectedParents = parents.filter(parent => selectedParentIds.includes(String(parent.parent_account_id)));
+  const selectablePageIds = pageParents.map(parent => String(parent.parent_account_id));
+  const allPageSelected = selectablePageIds.length > 0 && selectablePageIds.every(id => selectedParentIds.includes(id));
+
+  useEffect(() => { setPage(1); }, [search]);
+
+  function toggleParentSelection(parentId) {
+    const id = String(parentId);
+    setSelectedParentIds(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id]);
+  }
+
+  function togglePageSelection() {
+    setSelectedParentIds(current => allPageSelected
+      ? current.filter(id => !selectablePageIds.includes(id))
+      : [...new Set([...current, ...selectablePageIds])]);
+  }
+
+  function clearSelection() { setSelectedParentIds([]); }
+
+  function exportSelectedParents() {
+    if (!selectedParents.length) return;
+    const columns = ['Parent Name', 'Phone', 'Email', 'Linked Students'];
+    const rows = selectedParents.map(parent => [
+      parent.parent_name || '',
+      parent.phone || '',
+      parent.email || '',
+      parent.student_names || ''
+    ]);
+    const csv = [columns, ...rows].map(row => row.map(value => '"' + String(value).replace(/"/g, '""') + '"').join(',')).join('\\r\\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'selected-parent-contacts.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+    setNotice(`Exported ${selectedParents.length} selected parent contact(s).`);
+  }
+
+  async function sendSelectedPortalLinks() {
+    if (!selectedParents.length || bulkSending) return;
+    const eligible = selectedParents.filter(parent => parent.email && Number(parent.student_count || 0) > 0);
+    const skipped = selectedParents.length - eligible.length;
+    if (!eligible.length) {
+      setError('None of the selected parents has both an email address and linked students.');
+      return;
+    }
+    if (!window.confirm(`Send Parent Portal links to ${eligible.length} selected parent(s)?${skipped ? ` ${skipped} selected record(s) will be skipped because email or linked students are missing.` : ''}`)) return;
+    setBulkSending(true);
+    setError('');
+    setNotice('');
+    let sent = 0;
+    const failures = [];
+    for (const parent of eligible) {
+      try {
+        await api.post(`/api/school-head/${encodeURIComponent(schoolId)}/parents/${parent.parent_account_id}/send-portal-link`);
+        sent += 1;
+      } catch (err) {
+        failures.push(parent.parent_name || parent.phone || String(parent.parent_account_id));
+      }
+    }
+    setBulkSending(false);
+    setNotice(`Parent Portal links sent: ${sent}. Skipped: ${skipped}. Failed: ${failures.length}.${failures.length ? ' Failed records: ' + failures.join(', ') : ''}`);
+    if (!failures.length) clearSelection();
+  }
 
   function openEditor(parent) {
     setEditing(parent);
@@ -239,34 +310,70 @@ export default function ParentContactsPage() {
       <main style={{ maxWidth: 900, margin: '0 auto', padding: 16 }}>
         {notice && <div role="status" style={{ background: '#E8F5E9', color: '#256D32', padding: 11, borderRadius: 8, marginBottom: 12, fontSize: 13 }}>{notice}</div>}
         {error && <div role="alert" style={{ background: '#FFEBEE', color: '#B71C1C', padding: 11, borderRadius: 8, marginBottom: 12, fontSize: 13 }}>{error}</div>}
-        <div style={{ color: '#777', fontSize: 12, marginBottom: 10 }}>{filtered.length} parent account{filtered.length === 1 ? '' : 's'}</div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
+          <div style={{ color: '#777', fontSize: 12 }}>{filtered.length} parent account(s) · {selectedParentIds.length} selected</div>
+          <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
+            <button type="button" onClick={sendSelectedPortalLinks} disabled={!selectedParents.length || bulkSending} style={{ border: 0, borderRadius: 7, padding: '9px 12px', background: selectedParents.length && !bulkSending ? '#7B4F9B' : '#E9E5EC', color: selectedParents.length && !bulkSending ? '#fff' : '#999', fontWeight: 700, cursor: selectedParents.length && !bulkSending ? 'pointer' : 'not-allowed' }}>{bulkSending ? 'Sending selected...' : 'Send Portal Links'}</button>
+            <button type="button" onClick={exportSelectedParents} disabled={!selectedParents.length} style={{ border: '1px solid #DDD5E5', borderRadius: 7, padding: '9px 12px', background: '#fff', color: selectedParents.length ? '#6D4290' : '#999', fontWeight: 650, cursor: selectedParents.length ? 'pointer' : 'not-allowed' }}>Export Selected</button>
+            <button type="button" onClick={clearSelection} disabled={!selectedParentIds.length} style={{ border: '1px solid #DDD5E5', borderRadius: 7, padding: '9px 12px', background: '#fff', color: '#6D4290', cursor: selectedParentIds.length ? 'pointer' : 'not-allowed' }}>Clear Selection</button>
+          </div>
+        </div>
         {loading ? (
           <div style={{ textAlign: 'center', color: '#888', padding: 45 }}>Loading parent contacts...</div>
         ) : filtered.length === 0 ? (
-          <div style={{ background: '#fff', border: '1px solid #ECE8EF', borderRadius: 12, padding: 35, textAlign: 'center', color: '#888', fontSize: 13 }}>No parent accounts linked to active students in this school.</div>
+          <div style={{ background: '#fff', border: '1px solid #ECE8EF', borderRadius: 12, padding: 35, textAlign: 'center', color: '#888', fontSize: 13 }}>No parent accounts found for this school.</div>
         ) : (
-          <div style={{ display: 'grid', gap: 10 }}>
-            {filtered.map(parent => (
-              <section key={parent.parent_account_id} style={{ background: '#fff', border: '1px solid #ECE8EF', borderRadius: 12, padding: 14 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'flex-start' }}>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ color: '#302A35', fontWeight: 700, fontSize: 14 }}>{parent.parent_name || 'Parent'}</div>
-                    <div style={{ color: '#777', fontSize: 12, marginTop: 4 }}>{parent.phone || 'No phone recorded'}</div>
-                    <div style={{ color: '#51485B', fontSize: 13, marginTop: 7, overflowWrap: 'anywhere' }}>{parent.email || 'No email address recorded'}</div>
-                  </div>
-                  <div style={{ textAlign: 'right', flexShrink: 0, fontSize: 11, color: '#777' }}>{Number(parent.student_count || 0)} active · {Number(parent.inactive_student_count || 0)} inactive</div>
-                </div>
-                {parent.student_names && <div style={{ borderTop: '1px solid #F0EDF2', marginTop: 11, paddingTop: 9, color: '#777', fontSize: 12 }}>Linked students: {parent.student_names}</div>}
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 12 }}>
-                  <button type="button" onClick={() => openEditor(parent)} aria-label={parent.email ? `Edit email for ${parent.parent_name || 'parent'}` : `Add email for ${parent.parent_name || 'parent'}`} style={{ border: 0, borderRadius: 8, padding: '10px 14px', background: '#7B4F9B', color: '#fff', fontSize: 13, fontWeight: 750, cursor: 'pointer', boxShadow: '0 2px 5px rgba(75,45,95,0.18)' }}>{parent.email ? 'Edit Parent Email' : '+ Add Parent Email'}</button>
-                  <button onClick={() => openStudentManager(parent)} style={{ border: '1px solid #DDD5E5', borderRadius: 8, padding: '8px 11px', background: '#fff', color: '#6D4290', fontSize: 12, fontWeight: 650, cursor: 'pointer' }}>Manage Students</button>
-                  <button onClick={() => sendPortalLink(parent)} disabled={!parent.email || Number(parent.student_count || 0) === 0 || sendingId === parent.parent_account_id} style={{ border: 0, borderRadius: 8, padding: '8px 11px', background: !parent.email || Number(parent.student_count || 0) === 0 ? '#EEE' : '#7B4F9B', color: !parent.email || Number(parent.student_count || 0) === 0 ? '#999' : '#fff', fontSize: 12, fontWeight: 650, cursor: parent.email && Number(parent.student_count || 0) > 0 ? 'pointer' : 'not-allowed' }}>
-                    {sendingId === parent.parent_account_id ? 'Sending...' : Number(parent.student_count || 0) === 0 ? 'No Active Students' : 'Send Parent Portal Link'}
-                  </button>
-                </div>
-              </section>
-            ))}
-          </div>
+          <>
+            <div style={{ overflowX: 'auto', background: '#fff', border: '1px solid #E8E2EC', borderRadius: 10 }}>
+              <table style={{ width: '100%', minWidth: 980, borderCollapse: 'collapse', fontSize: 12, color: '#403747' }}>
+                <thead>
+                  <tr style={{ background: '#F3EFF6', textAlign: 'left' }}>
+                    <th style={{ padding: '12px 10px', width: 38 }}><input type="checkbox" aria-label="Select all parents on this page" checked={allPageSelected} onChange={togglePageSelection} /></th>
+                    <th style={{ padding: 12 }}>Parent / Guardian</th>
+                    <th style={{ padding: 12 }}>Phone</th>
+                    <th style={{ padding: 12 }}>Email</th>
+                    <th style={{ padding: 12 }}>Linked Students</th>
+                    <th style={{ padding: 12, minWidth: 290 }}>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pageParents.map((parent, index) => {
+                    const id = String(parent.parent_account_id);
+                    const selected = selectedParentIds.includes(id);
+                    const eligible = Boolean(parent.email) && Number(parent.student_count || 0) > 0;
+                    return (
+                      <tr key={parent.parent_account_id} style={{ background: selected ? '#F8F3FC' : index % 2 ? '#FCFBFD' : '#fff', borderTop: '1px solid #EEEAF1' }}>
+                        <td style={{ padding: '11px 10px' }}><input type="checkbox" aria-label={`Select ${parent.parent_name || 'parent'}`} checked={selected} onChange={() => toggleParentSelection(id)} /></td>
+                        <td style={{ padding: 12, fontWeight: 700 }}>{parent.parent_name || 'Parent'}</td>
+                        <td style={{ padding: 12, whiteSpace: 'nowrap' }}>{parent.phone || '—'}</td>
+                        <td style={{ padding: 12, overflowWrap: 'anywhere' }}>{parent.email || <span style={{ color: '#999' }}>No email recorded</span>}</td>
+                        <td style={{ padding: 12, maxWidth: 260 }}>
+                          <div>{Number(parent.student_count || 0)} linked</div>
+                          {parent.student_names && <div style={{ color: '#777', marginTop: 4, whiteSpace: 'normal' }}>{parent.student_names}</div>}
+                          {Number(parent.inactive_student_count || 0) > 0 && <div style={{ color: '#888', marginTop: 3 }}>{Number(parent.inactive_student_count)} additional inactive link(s)</div>}
+                        </td>
+                        <td style={{ padding: 10 }}>
+                          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                            <button type="button" onClick={() => openEditor(parent)} style={{ border: 0, borderRadius: 6, padding: '7px 9px', background: '#7B4F9B', color: '#fff', cursor: 'pointer' }}>{parent.email ? 'Edit Email' : 'Add Email'}</button>
+                            <button type="button" onClick={() => openStudentManager(parent)} style={{ border: '1px solid #DDD5E5', borderRadius: 6, padding: '7px 9px', background: '#fff', color: '#6D4290', cursor: 'pointer' }}>Manage Students</button>
+                            <button type="button" onClick={() => sendPortalLink(parent)} disabled={!eligible || sendingId === parent.parent_account_id} style={{ border: 0, borderRadius: 6, padding: '7px 9px', background: eligible ? '#EEE8F4' : '#F1F1F1', color: eligible ? '#6D4290' : '#999', cursor: eligible ? 'pointer' : 'not-allowed' }}>{sendingId === parent.parent_account_id ? 'Sending...' : 'Send Portal Link'}</button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginTop: 12, color: '#777', fontSize: 12 }}>
+              <span>Showing {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, filtered.length)} of {filtered.length}</span>
+              <div style={{ display: 'flex', gap: 7, alignItems: 'center' }}>
+                <button type="button" onClick={() => setPage(value => Math.max(1, value - 1))} disabled={page <= 1} style={{ padding: '7px 11px', border: '1px solid #DDD5E5', borderRadius: 6, background: '#fff', color: '#6D4290' }}>Previous</button>
+                <span>Page {page} of {pageCount}</span>
+                <button type="button" onClick={() => setPage(value => Math.min(pageCount, value + 1))} disabled={page >= pageCount} style={{ padding: '7px 11px', border: '1px solid #DDD5E5', borderRadius: 6, background: '#fff', color: '#6D4290' }}>Next</button>
+              </div>
+            </div>
+          </>
         )}
       </main>
 
