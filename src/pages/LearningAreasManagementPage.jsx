@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getLearningAreas, createLearningArea, updateLearningArea, deleteLearningArea, seedSchoolCurriculum } from '../utils/api.js';
 import HelpPanel, { HelpSection, HelpStep, HelpTip } from '../components/HelpPanel.jsx';
@@ -13,6 +13,7 @@ export default function LearningAreasManagementPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [seeding, setSeeding] = useState(false);
+  const seedingRef = useRef(false);
   const [editing, setEditing] = useState(null);
   const [areaName, setAreaName] = useState('');
   const [levelName, setLevelName] = useState('');
@@ -21,11 +22,13 @@ export default function LearningAreasManagementPage() {
   const [notice, setNotice] = useState('');
 
   async function seedCurriculum() {
+    if (seedingRef.current) return;
     if (selectedLevel === 'ALL') {
       setError('Select a specific grade before importing curriculum data.');
       return;
     }
     if (!window.confirm(`Import the existing CBC seed definitions for ${selectedLevel} into this school? Existing learning areas, strands and sub-strands will be kept; matching records will be skipped.`)) return;
+    seedingRef.current = true;
     setSeeding(true);
     setError('');
     setNotice('');
@@ -40,6 +43,7 @@ export default function LearningAreasManagementPage() {
     } catch (err) {
       setError(err.response?.data?.error || 'Could not import the curriculum for this grade.');
     } finally {
+      seedingRef.current = false;
       setSeeding(false);
     }
   }
