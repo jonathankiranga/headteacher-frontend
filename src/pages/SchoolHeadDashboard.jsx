@@ -108,43 +108,76 @@ function AddTeacherModal({ schoolId, onClose, onAdded }) {
 
 function AssignClassesModal({ schoolId, teacher, allClasses, onClose, onSaved }) {
   const [selectedIds, setSelectedIds] = useState([]);
+  const [classTeacherIds, setClassTeacherIds] = useState([]);
+  const [loadingAssignments, setLoadingAssignments] = useState(true);
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    getAssignments(schoolId).then(data => {
+      if (!mounted) return;
+      const mine = (data.assignments || []).filter(a => a.teacher_id === teacher.teacher_id);
+      setSelectedIds(mine.map(a => Number(a.class_id)));
+      setClassTeacherIds(mine.filter(a => Number(a.is_class_teacher) === 1).map(a => Number(a.class_id)));
+    }).catch(err => {
+      if (mounted) setResult(err.response?.data?.error || 'Could not load current class assignments.');
+    }).finally(() => { if (mounted) setLoadingAssignments(false); });
+    return () => { mounted = false; };
+  }, [schoolId, teacher.teacher_id]);
+
+  function toggleClass(classId, checked) {
+    const id = Number(classId);
+    setSelectedIds(current => checked ? [...new Set([...current, id])] : current.filter(value => value !== id));
+    if (!checked) setClassTeacherIds(current => current.filter(value => value !== id));
+  }
 
   async function handleSave() {
     setSaving(true);
     setResult('');
     try {
-      await updateAssignments(schoolId, teacher.teacher_id, selectedIds);
-      setResult(`Assigned ${selectedIds.length} class${selectedIds.length === 1 ? '' : 'es'}`);
+      const designated = classTeacherIds.filter(id => selectedIds.includes(id));
+      await updateAssignments(schoolId, teacher.teacher_id, selectedIds, designated);
+      setResult(`Saved ${selectedIds.length} class assignment(s); class teacher designated for ${designated.length} class(es).`);
       onSaved();
     } catch (err) {
-      setResult(err.response?.data?.error || 'Failed');
-    }
-    setSaving(false);
+      setResult(err.response?.data?.error || 'Failed to save assignments.');
+    } finally { setSaving(false); }
   }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ backgroundColor: 'rgba(0,0,0,0.4)' }}>
-      <div className="bg-white rounded-card shadow-xl p-6 w-full max-w-lg max-h-[80vh] overflow-auto">
+      <div className="bg-white rounded-card shadow-xl p-6 w-full max-w-2xl max-h-[85vh] overflow-auto">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold" style={{ color: '#333' }}>Assign Classes — {teacher.full_name}</h2>
           <button onClick={onClose} className="text-sm" style={{ color: '#888' }}>✕</button>
         </div>
-        <p className="text-xs mb-3" style={{ color: '#888' }}>Check the classes this teacher teaches. Uncheck to remove assignment.</p>
-        <div className="space-y-2 max-h-[50vh] overflow-auto">
-          {allClasses.map(c => (
-            <label key={c.class_id} className="flex items-center gap-2 cursor-pointer text-sm">
-              <input type="checkbox" checked={selectedIds.includes(c.class_id)} onChange={e => e.target.checked ? setSelectedIds([...selectedIds, c.class_id]) : setSelectedIds(selectedIds.filter(id => id !== c.class_id))} />
-              <span style={{ color: '#333' }}>{c.class_name}</span>
-            </label>
-          ))}
-          {allClasses.length === 0 && <p className="text-sm" style={{ color: '#888' }}>No classes available</p>}
-        </div>
-        {result && <div className="text-sm mt-3 p-2 rounded" style={{ backgroundColor: result.includes('Failed') ? '#FFEBEE' : '#E8F5E9', color: result.includes('Failed') ? '#C62828' : '#2E7D32' }}>{result}</div>}
+        <p className="text-xs mb-3" style={{ color: '#666' }}>Select every class this teacher teaches. For each selected class, tick “Class teacher” if this teacher is the designated class teacher. A class can have only one designated class teacher.</p>
+        {loadingAssignments ? <p className="text-sm py-4" style={{ color: '#888' }}>Loading assignments…</p> : (
+          <div className="space-y-2 max-h-[50vh] overflow-auto">
+            {allClasses.map(c => {
+              const id = Number(c.class_id);
+              const assigned = selectedIds.includes(id);
+              return (
+                <div key={c.class_id} className="flex items-center justify-between gap-3 border-b py-2" style={{ borderColor: '#EEE' }}>
+                  <label className="flex items-center gap-2 cursor-pointer text-sm">
+                    <input type="checkbox" checked={assigned} onChange={e => toggleClass(id, e.target.checked)} />
+                    <span style={{ color: '#333' }}>{c.class_name}{c.stream ? ` — ${c.stream}` : ''}</span>
+                  </label>
+                  <label className="flex items-center gap-2 text-xs whitespace-nowrap" style={{ color: assigned ? '#2E7D32' : '#AAA' }}>
+                    <input type="checkbox" disabled={!assigned} checked={classTeacherIds.includes(id)} onChange={e => setClassTeacherIds(current => e.target.checked ? [...current, id] : current.filter(value => value !== id))} />
+                    Class teacher
+                  </label>
+                </div>
+              );
+            })}
+            {allClasses.length === 0 && <p className="text-sm" style={{ color: '#888' }}>No classes available</p>}
+          </div>
+        )}
+        {result && <div className="text-sm mt-3 p-2 rounded" style={{ backgroundColor: result.includes('Could not') || result.includes('Failed') ? '#FFEBEE' : '#E8F5E9', color: result.includes('Could not') || result.includes('Failed') ? '#C62828' : '#2E7D32' }}>{result}</div>}
         <div className="flex gap-3 mt-4">
           <button onClick={onClose} className="flex-1 py-3 rounded-lg text-sm font-medium" style={{ backgroundColor: '#F5F5F5', color: '#666' }}>Cancel</button>
-          <button onClick={handleSave} disabled={saving} className="flex-1 py-3 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: '#7B4F9B' }}>{saving ? 'Saving...' : 'Save'}</button>
+          <button onClick={handleSave} disabled={saving || loadingAssignments} className="flex-1 py-3 rounded-lg text-sm font-medium text-white" style={{ backgroundColor: '#7B4F9B' }}>{saving ? 'Saving...' : 'Save'}</button>
         </div>
       </div>
     </div>
