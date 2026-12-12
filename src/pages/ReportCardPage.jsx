@@ -326,7 +326,10 @@ export default function ReportCardPage() {
                         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 11 }}>
                           <thead>
                             <tr style={{ backgroundColor: '#F3E8FF' }}>
-                              <th style={{ textAlign: 'left', padding: '6px 8px', borderBottom: '1px solid #D0C0E0', color: '#555', fontWeight: 600, minWidth: 120 }}>
+                              <th style={{ textAlign: 'left', padding: '6px 8px', borderBottom: '1px solid #D0C0E0', color: '#555', fontWeight: 600, minWidth: 130 }}>
+                                Strand
+                              </th>
+                              <th style={{ textAlign: 'left', padding: '6px 8px', borderBottom: '1px solid #D0C0E0', color: '#555', fontWeight: 600, minWidth: 150 }}>
                                 Sub-strand
                               </th>
                               {sessions.map(sess => (
@@ -342,14 +345,15 @@ export default function ReportCardPage() {
                           <tbody>
                             {subAreas.length === 0 ? (
                               <tr>
-                                <td colSpan={sessions.length + 2} style={{ textAlign: 'center', padding: '12px', color: '#bbb', fontStyle: 'italic' }}>
+                                <td colSpan={sessions.length + 3} style={{ textAlign: 'center', padding: '12px', color: '#bbb', fontStyle: 'italic' }}>
                                   No sub-strands configured
                                 </td>
                               </tr>
                             ) : (
                               subAreas.map((sa, idx) => (
                                 <tr key={sa.sub_strand_id} style={{ borderBottom: '1px solid #F0EAF8', backgroundColor: idx % 2 === 0 ? '#fff' : '#FDFAFF' }}>
-                                  <td style={{ padding: '6px 8px', color: '#333', fontWeight: 500 }}>{sa.sub_strand_name}</td>
+                                  <td style={{ padding: '6px 8px', color: '#555', fontWeight: 500 }}>{sa.strand_name || '—'}</td>
+                                  <td style={{ padding: '6px 8px', color: '#333', fontWeight: 500 }}>{sa.sub_area_name || '—'}</td>
                                   {sessions.map(sess => {
                                     const r = sa.results && sa.results[sess.session_id];
                                     const ls = r && r.performance_level ? levelStyle(r.performance_level) : null;
