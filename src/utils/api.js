@@ -379,8 +379,8 @@ export async function getAssignments(schoolId) {
   return data;
 }
 
-export async function updateAssignments(schoolId, teacherId, classIds) {
-  const { data } = await api.put(`/api/school-head/${schoolId}/assignments/${teacherId}`, { class_ids: classIds });
+export async function updateAssignments(schoolId, teacherId, classIds, classTeacherClassIds = []) {
+  const { data } = await api.put(`/api/school-head/${schoolId}/assignments/${teacherId}`, { class_ids: classIds, class_teacher_class_ids: classTeacherClassIds });
   return data;
 }
 
