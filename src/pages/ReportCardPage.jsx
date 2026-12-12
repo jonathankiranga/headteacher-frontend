@@ -14,6 +14,8 @@ export default function ReportCardPage() {
   const [view, setView] = useState('single');
   const [selectedTerm, setSelectedTerm] = useState(urlTerm || 'Term 1');
   const [studentProfile, setStudentProfile] = useState(null);
+  const [currentPage, setCurrentPage] = useState(0);
+  const reportPageSize = 3;
 
   const terms = ['Term 1', 'Term 2', 'Term 3'];
   const currentTerm = `Term ${Math.ceil((new Date().getMonth() + 1) / 4)}`;
@@ -28,6 +30,10 @@ export default function ReportCardPage() {
   useEffect(() => {
     setSelectedTerm(urlTerm || currentTerm);
   }, [urlTerm]);
+
+  useEffect(() => {
+    setCurrentPage(0);
+  }, [studentId, selectedTerm, view]);
 
   // Load classes when no studentId (picker mode)
   useEffect(() => {
@@ -197,6 +203,20 @@ export default function ReportCardPage() {
   const learningAreas = report.learning_areas || [];
   const att = report.attendance || {};
   const settings = report.report_settings || {};
+  const reportTotalPages = Math.max(1, Math.ceil(learningAreas.length / reportPageSize));
+  const pagedLearningAreas = learningAreas.slice(currentPage * reportPageSize, (currentPage + 1) * reportPageSize);
+  const cumulativeAreas = cumulative?.area_summary || [];
+  const cumulativeTotalPages = Math.max(1, Math.ceil(cumulativeAreas.length / reportPageSize));
+  const pagedCumulativeAreas = cumulativeAreas.slice(currentPage * reportPageSize, (currentPage + 1) * reportPageSize);
+  const Pagination = ({ totalPages }) => totalPages > 1 ? (
+    <div className="flex items-center justify-between gap-3 py-3 print:hidden" style={{ borderTop: '1px solid #EEE', borderBottom: '1px solid #EEE' }}>
+      <button type="button" onClick={() => setCurrentPage(p => Math.max(0, p - 1))} disabled={currentPage === 0}
+        className="btn-secondary text-sm px-4 py-2 disabled:opacity-40">← Previous</button>
+      <span className="text-xs font-medium" style={{ color: '#666' }}>Page {currentPage + 1} of {totalPages}</span>
+      <button type="button" onClick={() => setCurrentPage(p => Math.min(totalPages - 1, p + 1))} disabled={currentPage >= totalPages - 1}
+        className="btn-primary text-sm px-4 py-2 disabled:opacity-40">Next →</button>
+    </div>
+  ) : null;
 
   return (
     <div style={{ backgroundColor: '#F8F8F8', minHeight: '100vh', paddingBottom: 70 }}>
@@ -281,7 +301,7 @@ export default function ReportCardPage() {
                   No exam results recorded for {report.term} {report.year}.
                 </div>
               ) : (
-                learningAreas.map(area => {
+                pagedLearningAreas.map(area => {
                   const sessions = area.sessions || [];
                   const subAreas = area.sub_areas || [];
                   return (
@@ -374,6 +394,10 @@ export default function ReportCardPage() {
                 })
               )}
 
+              <Pagination totalPages={reportTotalPages} />
+
+              {currentPage === reportTotalPages - 1 && (
+                <>
               {/* ── Attendance ── */}
               <div style={{
                 display: 'flex', gap: 24, padding: '10px 12px', borderRadius: 8,
@@ -430,6 +454,8 @@ export default function ReportCardPage() {
                   );
                 })}
               </div>
+                </>
+              )}
             </>
           )}
 
@@ -455,7 +481,7 @@ export default function ReportCardPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {(cumulative.area_summary || []).map((a, i) => {
+                    {pagedCumulativeAreas.map((a, i) => {
                       const level = a.overall_level || null;
                       const ls = level ? levelStyle(level) : null;
                       return (
@@ -498,6 +524,8 @@ export default function ReportCardPage() {
                   </tbody>
                 </table>
               </div>
+
+              <Pagination totalPages={cumulativeTotalPages} />
 
               {/* Per-term attendance */}
               <div className="border-t pt-4" style={{ borderColor: '#F0F0F0' }}>
