@@ -109,6 +109,7 @@ function AddTeacherModal({ schoolId, onClose, onAdded }) {
 function AssignClassesModal({ schoolId, teacher, allClasses, onClose, onSaved }) {
   const [selectedIds, setSelectedIds] = useState([]);
   const [classTeacherIds, setClassTeacherIds] = useState([]);
+  const [classTeacherNames, setClassTeacherNames] = useState({});
   const [loadingAssignments, setLoadingAssignments] = useState(true);
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState('');
@@ -117,7 +118,11 @@ function AssignClassesModal({ schoolId, teacher, allClasses, onClose, onSaved })
     let mounted = true;
     getAssignments(schoolId).then(data => {
       if (!mounted) return;
-      const mine = (data.assignments || []).filter(a => a.teacher_id === teacher.teacher_id);
+      const assignments = data.assignments || [];
+      const mine = assignments.filter(a => a.teacher_id === teacher.teacher_id);
+      const designated = {};
+      assignments.filter(a => Number(a.is_class_teacher) === 1).forEach(a => { designated[Number(a.class_id)] = a.teacher_name; });
+      setClassTeacherNames(designated);
       setSelectedIds(mine.map(a => Number(a.class_id)));
       setClassTeacherIds(mine.filter(a => Number(a.is_class_teacher) === 1).map(a => Number(a.class_id)));
     }).catch(err => {
@@ -164,10 +169,13 @@ function AssignClassesModal({ schoolId, teacher, allClasses, onClose, onSaved })
                     <input type="checkbox" checked={assigned} onChange={e => toggleClass(id, e.target.checked)} />
                     <span style={{ color: '#333' }}>{c.class_name}{c.stream ? ` — ${c.stream}` : ''}</span>
                   </label>
-                  <label className="flex items-center gap-2 text-xs whitespace-nowrap" style={{ color: assigned ? '#2E7D32' : '#AAA' }}>
-                    <input type="checkbox" disabled={!assigned} checked={classTeacherIds.includes(id)} onChange={e => setClassTeacherIds(current => e.target.checked ? [...current, id] : current.filter(value => value !== id))} />
-                    Class teacher
-                  </label>
+                  <div className="flex flex-col items-end gap-1">
+                    {classTeacherNames[id] && classTeacherNames[id] !== teacher.full_name && <span className="text-xs" style={{ color: '#777' }}>Current class teacher: {classTeacherNames[id]}</span>}
+                    <label className="flex items-center gap-2 text-xs whitespace-nowrap" style={{ color: assigned && teacher.role === 'teacher' ? '#2E7D32' : '#AAA' }}>
+                      <input type="checkbox" disabled={!assigned || teacher.role !== 'teacher'} checked={classTeacherIds.includes(id)} onChange={e => setClassTeacherIds(current => e.target.checked ? [...current, id] : current.filter(value => value !== id))} />
+                      Class teacher
+                    </label>
+                  </div>
                 </div>
               );
             })}
