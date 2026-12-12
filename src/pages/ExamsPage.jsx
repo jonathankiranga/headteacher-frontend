@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api, { getClasses } from '../utils/api.js';
+import api, { getClasses, seedSchoolCurriculum } from '../utils/api.js';
 import { getLearningAreas, getExamSessions, getLearningAreasWithSubAreas, getExamSessionStudents, getExamSessionResults, saveExamResults } from '../utils/api.js';
 import { saveExamResultsOffline, getUnsyncedExamResults, markExamResultsSynced } from '../utils/indexedDB.js';
 import HelpPanel, { HelpSection, HelpStep, HelpTip } from '../components/HelpPanel.jsx';
@@ -22,6 +22,7 @@ export default function ExamsPage() {
   const [areas, setAreas] = useState([]);
   const [results, setResults] = useState({});
   const [saving, setSaving] = useState(false);
+  const [seeding, setSeeding] = useState(false);
   const [msg, setMsg] = useState('');
   const [premiumBlocked, setPremiumBlocked] = useState(false);
   const [syncStatus, setSyncStatus] = useState('');
@@ -156,6 +157,37 @@ export default function ExamsPage() {
     }).catch(() => {});
   }, [sessionId, sessions]);
 
+  async function handleImportCurriculum() {
+    const selectedClass = classes.find(c => String(c.value) === String(classId));
+    if (!selectedClass) {
+      setMsg('Select a class before importing its CBC curriculum.');
+      return;
+    }
+    if (seeding) return;
+    const levelName = selectedClass.label;
+    if (!window.confirm(`Import the CBC learning areas, strands and sub-strands for ${levelName} into this school? Existing curriculum records will be skipped.`)) return;
+
+    setSeeding(true);
+    setMsg('');
+    try {
+      const seeded = await seedSchoolCurriculum(levelName);
+      const tree = await getLearningAreasWithSubAreas(schoolId, classId, term);
+      const areasList = (tree.areas || [])
+        .map(a => ({
+          area_id: a.area_id,
+          area_name: a.area_name,
+          strands: (a.strands || []).filter(s => (s.sub_strands || []).length > 0),
+        }))
+        .filter(a => a.strands.length > 0);
+      setAreas(areasList.sort((a, b) => a.area_name?.localeCompare(b.area_name)));
+      setMsg(`Curriculum imported for ${levelName}. Added: ${seeded.areas_added || 0} learning areas, ${seeded.strands_added || 0} strands and ${seeded.sub_strands_added || 0} sub-strands. Existing records were skipped.`);
+    } catch (err) {
+      setMsg(err?.response?.data?.error || err?.response?.data?.message || 'CBC curriculum import failed.');
+    } finally {
+      setSeeding(false);
+    }
+  }
+
   const updateScore = useCallback((studentId, subStrandId, field, value) => {
     setResults(prev => {
       const next = { ...prev };
@@ -282,7 +314,15 @@ export default function ExamsPage() {
 
         {/* Manage/Create link for headteacher */}
         {role === 'head' && (
-          <div className="text-right">
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            <button
+              onClick={handleImportCurriculum}
+              disabled={!classId || seeding}
+              className="btn-primary !w-auto px-4 !py-2 !text-xs disabled:opacity-50"
+              title={!classId ? 'Select a class first' : 'Import learning areas, strands and sub-strands for the selected class'}
+            >
+              {seeding ? 'Importing CBC Curriculum...' : 'Import CBC Curriculum'}
+            </button>
             <button onClick={() => navigate('/cat-management')} className="text-xs font-medium" style={{ color: '#1a1a6c' }}>
               + Manage CAT Sessions
             </button>
